@@ -23,6 +23,8 @@ import com.moviebooking.backend.showtime.repository.ShowtimeRepository;
 import com.moviebooking.backend.showtime.service.ShowtimeService;
 import com.moviebooking.backend.showtime.service.TicketPriceService;
 import lombok.RequiredArgsConstructor;
+import com.moviebooking.backend.showtime.dto.event.ShowtimeCancelledEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,6 +51,7 @@ public class ShowtimeServiceImpl implements ShowtimeService {
     private final MovieService movieService;
     private final RoomService roomService;
     private final CinemaService cinemaService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     public List<ShowtimeResponse> list(UUID movieId, UUID cinemaId, String city, LocalDate date) {
@@ -121,6 +124,7 @@ public class ShowtimeServiceImpl implements ShowtimeService {
         }
         showtime.setStatus(ShowtimeStatus.CANCELLED);
         showtimeRepository.flush();
+        eventPublisher.publishEvent(new ShowtimeCancelledEvent(id));
         return showtimeMapper.toResponse(showtime, roomService.getForAdmin(showtime.getRoomId()));
     }
 
