@@ -19,7 +19,7 @@ public interface ShowtimeRepository extends JpaRepository<Showtime, UUID> {
               and (:movieId is null or s.movieId = :movieId)
               and (:roomId is null or s.roomId = :roomId)
               and (:cinemaId is null or c.id = :cinemaId)
-              and (:city is null or lower(c.city) = lower(:city))
+              and (cast(:city as String) is null or lower(c.city) = lower(cast(:city as String)))
               and (:visibleOnly = false or (s.status = com.moviebooking.backend.showtime.model.enums.ShowtimeStatus.SCHEDULED
                    and m.active = true and c.active = true
                    and r.status in (com.moviebooking.backend.cinema.model.enums.RoomStatus.AVAILABLE, com.moviebooking.backend.cinema.model.enums.RoomStatus.CLEANING)))
