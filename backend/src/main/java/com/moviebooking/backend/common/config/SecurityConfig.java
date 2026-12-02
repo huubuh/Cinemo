@@ -41,7 +41,7 @@ public class SecurityConfig {
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/movies", "/movies/*", "/categories", "/categories/*",
                                 "/cinemas", "/cinemas/*", "/cinemas/*/rooms", "/rooms/*/layout",
-                                "/showtimes", "/showtimes/*", "/showtimes/*/prices").permitAll()
+                                "/showtimes", "/showtimes/*", "/showtimes/*/prices", "/showtimes/*/seats").permitAll()
                         .requestMatchers("/movies", "/movies/**", "/categories", "/categories/**",
                                 "/cinemas", "/cinemas/**", "/rooms/**", "/showtimes", "/showtimes/**",
                                 "/ticket-prices", "/ticket-prices/**").hasRole("ADMIN")

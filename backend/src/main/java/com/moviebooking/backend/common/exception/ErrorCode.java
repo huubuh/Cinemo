@@ -45,7 +45,15 @@ public enum ErrorCode {
     TICKET_PRICE_OVERLAP(1407, "Đã có bảng giá cùng loại ghế, loại màn hình và thứ trong khoảng ngày này", HttpStatus.CONFLICT),
     INVALID_TICKET_PRICE_DATES(1408, "Ngày kết thúc phải từ ngày bắt đầu áp dụng trở đi", HttpStatus.BAD_REQUEST),
     ROOM_HAS_UPCOMING_SHOWTIMES(1409, "Phòng còn suất chiếu chưa kết thúc; hãy hủy các suất đó trước khi bỏ ghế hoặc đổi loại màn hình", HttpStatus.CONFLICT),
-    MOVIE_HAS_UPCOMING_SHOWTIMES(1410, "Phim còn suất chiếu chưa kết thúc không khớp thời lượng hoặc thời gian phát hành mới; hãy hủy các suất đó trước", HttpStatus.CONFLICT);
+    MOVIE_HAS_UPCOMING_SHOWTIMES(1410, "Phim còn suất chiếu chưa kết thúc không khớp thời lượng hoặc thời gian phát hành mới; hãy hủy các suất đó trước", HttpStatus.CONFLICT),
+
+    BOOKING_NOT_FOUND(1501, "Không tìm thấy đơn đặt vé", HttpStatus.NOT_FOUND),
+    SEATS_UNAVAILABLE(1502, "Một số ghế vừa có người giữ hoặc đã bán, vui lòng chọn ghế khác", HttpStatus.CONFLICT),
+    INVALID_SEATS(1503, "Ghế không thuộc phòng chiếu hoặc đang bảo trì", HttpStatus.BAD_REQUEST),
+    SHOWTIME_NOT_BOOKABLE(1504, "Suất chiếu đã bắt đầu, không thể đặt vé", HttpStatus.CONFLICT),
+    SEAT_PRICE_NOT_SET(1505, "Suất chiếu chưa có giá cho loại ghế đã chọn", HttpStatus.CONFLICT),
+    BOOKING_NOT_PENDING(1506, "Đơn đặt vé không còn ở trạng thái chờ thanh toán", HttpStatus.CONFLICT),
+    BOOKING_EXPIRED(1507, "Đơn đặt vé đã hết thời gian giữ ghế", HttpStatus.CONFLICT);
 
     private final int code;
     private final String message;
