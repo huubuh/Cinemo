@@ -12,7 +12,8 @@ import java.math.BigDecimal;
 import java.time.Instant;
 
 @Entity
-@Table(name = "tickets", uniqueConstraints = @UniqueConstraint(columnNames = "showtime_seat_id"))
+@Table(name = "tickets", uniqueConstraints = @UniqueConstraint(columnNames = "showtime_seat_id"),
+        indexes = @Index(name = "idx_ticket_booking", columnList = "booking_id"))
 @Getter
 @Setter
 @NoArgsConstructor

@@ -13,22 +13,36 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
-@Table(name = "bookings")
+@Table(name = "bookings", indexes = {
+        @Index(name = "idx_booking_customer_created", columnList = "customer_id, created_at"),
+        @Index(name = "idx_booking_status_expires", columnList = "status, expires_at")
+})
 @Getter
 @Setter
 @NoArgsConstructor
 public class Booking extends BaseEntity {
     @Column(nullable = false, unique = true, length = 50)
     private String code;
+    // Ghi qua cột ID, quan hệ chỉ để đọc
+    @Column(name = "customer_id")
+    private UUID customerId;
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", insertable = false, updatable = false)
     private User customer;
     @ManyToOne(fetch = FetchType.LAZY)
     private WorkShift shift;
+    @Column(name = "cinema_id", nullable = false)
+    private UUID cinemaId;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "cinema_id", insertable = false, updatable = false)
     private Cinema cinema;
+    @Column(name = "showtime_id")
+    private UUID showtimeId;
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "showtime_id", insertable = false, updatable = false)
     private Showtime showtime;
     @ManyToOne(fetch = FetchType.LAZY)
     private Coupon coupon;
