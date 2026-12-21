@@ -1,0 +1,24 @@
+/* Khi không có hiệu ứng cuộn */
+.header {
+  background: color-mix(in srgb, var(--background) 72%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .header {
+      background: transparent;
+      backdrop-filter: none;
+      animation: solidify linear both;
+      animation-range: 0 120px;
+      animation-timeline: scroll();
+    }
+  }
+}
+
+@keyframes solidify {
+  to {
+    background: color-mix(in srgb, var(--background) 72%, transparent);
+    backdrop-filter: blur(16px);
+  }
+}
