@@ -10,6 +10,7 @@ public enum ErrorCode {
     UNCATEGORIZED(9999, "Lỗi hệ thống, vui lòng thử lại sau", HttpStatus.INTERNAL_SERVER_ERROR),
     INVALID_REQUEST(1001, "Dữ liệu không hợp lệ", HttpStatus.BAD_REQUEST),
     CONCURRENT_UPDATE(1004, "Dữ liệu đã được người khác cập nhật, vui lòng tải lại", HttpStatus.CONFLICT),
+    UPLOAD_UNAVAILABLE(1005, "Tải ảnh tạm thời chưa khả dụng", HttpStatus.SERVICE_UNAVAILABLE),
     EMAIL_EXISTED(1002, "Email đã được sử dụng", HttpStatus.CONFLICT),
     USER_NOT_FOUND(1003, "Không tìm thấy người dùng", HttpStatus.NOT_FOUND),
     INVALID_CREDENTIALS(1101, "Email hoặc mật khẩu không đúng", HttpStatus.UNAUTHORIZED),
