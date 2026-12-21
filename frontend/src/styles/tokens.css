@@ -1,0 +1,75 @@
+:root {
+  --background: #0b0d12;
+  --foreground: #f5f6f8;
+
+  --card: #151922;
+  --card-foreground: var(--foreground);
+  --popover: #1f2530;
+  --popover-foreground: var(--foreground);
+
+  --primary: #f5b82e;
+  --primary-foreground: #14161b;
+  --secondary: #1f2530;
+  --secondary-foreground: var(--foreground);
+  --muted: #1f2530;
+  --muted-foreground: #a3acba;
+  /* Nền khi rê chuột */
+  --accent: #1f2530;
+  --accent-foreground: var(--foreground);
+  --destructive: #ff7a7a;
+
+  --border: #2e3644;
+  --input: #7a869a;
+  --ring: var(--primary);
+
+  --radius: 4px;
+  --header-height: 72px;
+}
+
+/* Tắt màu Tailwind */
+@theme inline {
+  --color-*: initial;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+}
+
+@theme static {
+  --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-display: 'Phudu', var(--font-sans);
+  --animate-fade: fade 200ms ease-out;
+  --animate-rise: rise 200ms ease-out;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
