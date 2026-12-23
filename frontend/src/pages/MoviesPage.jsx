@@ -2,10 +2,10 @@ import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
 import ErrorMessage from '../components/ErrorMessage.jsx'
 import Pagination from '../components/Pagination.jsx'
-import { Button } from '../components/ui/button.jsx'
 import { moviesQuery, NOW_SHOWING, UPCOMING } from '../features/movie/movieApi.js'
 import MovieFilters from '../features/movie/MovieFilters.jsx'
 import MovieGrid, { MovieGridSkeleton } from '../features/movie/MovieGrid.jsx'
+import NoMovies from '../features/movie/NoMovies.jsx'
 import StatusTabs from '../features/movie/StatusTabs.jsx'
 
 const PAGE_SIZE = 12
@@ -17,7 +17,8 @@ export default function MoviesPage() {
   const categoryId = searchParams.get('category') ?? ''
   const page = Math.max(0, (Number.parseInt(searchParams.get('page'), 10) || 1) - 1)
 
-  const query = useQuery(moviesQuery({ status, q, categoryId, page, size: PAGE_SIZE }))
+  const params = { status, q, categoryId, page, size: PAGE_SIZE }
+  const query = useQuery(moviesQuery(params))
   const { data, isPending, isLoadingError } = query
 
   function updateParams(changes) {
@@ -49,12 +50,11 @@ export default function MoviesPage() {
         </>
       )}
       {data?.content.length === 0 && (
-        <div className="flex flex-col items-start gap-4">
-          <p>Không có phim nào khớp với lựa chọn của bạn.</p>
-          <Button type="button" variant="outline" onClick={() => setSearchParams({ status })}>
-            Xóa bộ lọc
-          </Button>
-        </div>
+        <NoMovies
+          params={params}
+          onChangeStatus={(next) => updateParams({ status: next })}
+          onClear={() => setSearchParams({ status })}
+        />
       )}
     </div>
   )

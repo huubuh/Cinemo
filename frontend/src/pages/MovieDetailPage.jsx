@@ -5,9 +5,8 @@ import ErrorMessage from '../components/ErrorMessage.jsx'
 import { ENDED, movieQuery } from '../features/movie/movieApi.js'
 import MovieDetail, { MovieDetailSkeleton } from '../features/movie/MovieDetail.jsx'
 import MovieSchedule from '../features/showtime/MovieSchedule.jsx'
+import { SCHEDULE_ID } from '../features/showtime/schedulePath.js'
 import { isNotFound } from '../lib/apiClient.js'
-
-const SCHEDULE_ID = 'lich-chieu'
 
 export default function MovieDetailPage() {
   const { id } = useParams()

@@ -2,10 +2,11 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import ErrorMessage from '../../components/ErrorMessage.jsx'
 import FilterSelect from '../../components/FilterSelect.jsx'
-import { formatDayMonth, today } from '../../lib/date.js'
+import { today } from '../../lib/date.js'
 import { useUrlParam } from '../../lib/useUrlParam.js'
 import { cinemasQuery } from '../cinema/cinemaApi.js'
 import DatePicker from './DatePicker.jsx'
+import NoShowtimes from './NoShowtimes.jsx'
 import { showtimesQuery } from './showtimeApi.js'
 import ShowtimeTimes, { ShowtimeTimesSkeleton } from './ShowtimeTimes.jsx'
 import { useScheduleDate } from './useScheduleDate.js'
@@ -20,6 +21,9 @@ export default function MovieSchedule({ id, movie }) {
 
   const cities = [...new Set(cinemas.data?.map((cinema) => cinema.city))]
   const [city, setCity] = useUrlParam('city', cities)
+  const byCinema = Map.groupBy(showtimes.data ?? [], (showtime) => showtime.cinemaId)
+  const inCity = cinemas.data?.filter((cinema) => !city || cinema.city === city)
+  const open = inCity?.filter((cinema) => byCinema.has(cinema.id))
   const ready = cinemas.data && showtimes.data
 
   return (
@@ -38,26 +42,28 @@ export default function MovieSchedule({ id, movie }) {
         </div>
       </div>
       {failed && <ErrorMessage query={failed} />}
-      {ready && <CinemaList cinemas={cinemas.data} showtimes={showtimes.data} city={city} date={date} />}
+      {ready &&
+        (open.length > 0 ? (
+          <CinemaList key={`${date}-${city}`} cinemas={open} byCinema={byCinema} date={date} />
+        ) : (
+          <NoShowtimes
+            params={{ movieId: movie.id }}
+            cinemaIds={inCity.map((cinema) => cinema.id)}
+            city={city}
+            days={days}
+            date={date}
+            onPickDate={setDate}
+          />
+        ))}
       {!failed && !ready && <ShowtimeTimesSkeleton />}
     </section>
   )
 }
 
-function CinemaList({ cinemas, showtimes, city, date }) {
-  const byCinema = Map.groupBy(showtimes, (showtime) => showtime.cinemaId)
-  const open = cinemas.filter((cinema) => byCinema.has(cinema.id) && (!city || cinema.city === city))
-  if (open.length === 0) {
-    return (
-      <p>
-        Phim chưa có suất ngày {formatDayMonth(date)}
-        {city && ` tại ${city}`}. Bạn thử chọn ngày khác nhé.
-      </p>
-    )
-  }
+function CinemaList({ cinemas, byCinema, date }) {
   return (
-    <ul key={`${date}-${city}`} className="animate-rise">
-      {open.map((cinema) => (
+    <ul className="animate-rise">
+      {cinemas.map((cinema) => (
         <li
           key={cinema.id}
           className="grid gap-4 border-t border-border py-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-10"

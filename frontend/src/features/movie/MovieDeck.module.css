@@ -1,0 +1,53 @@
+.deck {
+  display: grid;
+  place-items: center;
+}
+
+/* Càng xa giữa càng nhỏ và mờ */
+.card {
+  --shift: calc(var(--offset) * (99.5% - var(--distance) * 8.5%));
+  --size: calc(0.85 - var(--distance) * 0.1);
+
+  grid-area: 1 / 1;
+  width: 56px;
+  overflow: hidden;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  opacity: calc(0.85 - var(--distance) * 0.25);
+  transform: translateY(var(--shift)) scale(var(--size));
+  transition:
+    transform 450ms cubic-bezier(0.25, 0.8, 0.3, 1),
+    opacity 450ms ease-out,
+    visibility 450ms;
+}
+
+.card:hover {
+  opacity: 1;
+}
+
+.card[aria-pressed='true'] {
+  --size: 1;
+
+  opacity: 1;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
+}
+
+/* Lá sắp trượt vào */
+.waiting {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (min-width: 640px) {
+  .deck {
+    container-type: inline-size;
+    max-width: 560px;
+    padding-block: 12px;
+  }
+
+  .card {
+    width: clamp(52px, 25cqw, 140px);
+    border-radius: clamp(6px, 2.5cqw, 14px);
+    transform: translateX(var(--shift)) scale(var(--size));
+  }
+}

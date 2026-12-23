@@ -1,13 +1,13 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import ErrorMessage from '../../components/ErrorMessage.jsx'
-import { formatDayMonth } from '../../lib/date.js'
 import { formatDuration } from '../../lib/format.js'
 import AgeBadge from '../movie/AgeBadge.jsx'
 import { movieQuery } from '../movie/movieApi.js'
 import MoviePoster from '../movie/MoviePoster.jsx'
 import { usePosterTransition } from '../movie/usePosterTransition.js'
 import DatePicker from './DatePicker.jsx'
+import NoShowtimes from './NoShowtimes.jsx'
 import { showtimesQuery } from './showtimeApi.js'
 import ShowtimeTimes, { ShowtimeTimesSkeleton } from './ShowtimeTimes.jsx'
 import { useScheduleDate } from './useScheduleDate.js'
@@ -29,16 +29,20 @@ export default function CinemaSchedule({ cinemaId }) {
         <DatePicker days={days} value={date} onChange={setDate} />
       </div>
       {failed && <ErrorMessage query={failed} />}
-      {ready && <MovieList movies={movies} byMovie={byMovie} date={date} />}
+      {ready &&
+        (movies.length > 0 ? (
+          <MovieList key={date} movies={movies} byMovie={byMovie} date={date} />
+        ) : (
+          <NoShowtimes params={{ cinemaId }} cinemaIds={[cinemaId]} days={days} date={date} onPickDate={setDate} />
+        ))}
       {!failed && !ready && <ShowtimeTimesSkeleton />}
     </section>
   )
 }
 
 function MovieList({ movies, byMovie, date }) {
-  if (movies.length === 0) return <p>Rạp chưa có suất ngày {formatDayMonth(date)}. Bạn thử chọn ngày khác nhé.</p>
   return (
-    <ul key={date} className="animate-rise">
+    <ul className="animate-rise">
       {movies.map(({ data: movie }) => (
         <CinemaMovie key={movie.id} movie={movie} date={date} showtimes={byMovie.get(movie.id)} />
       ))}
