@@ -6,7 +6,11 @@ const timeFormat = new Intl.DateTimeFormat('vi-VN', { hour: '2-digit', minute: '
 const weekdayFormat = new Intl.DateTimeFormat('vi-VN', { weekday: 'long', timeZone: 'UTC' })
 
 export function today() {
-  return dateFormat.format(new Date())
+  return toIsoDate(Date.now())
+}
+
+export function toIsoDate(instant) {
+  return dateFormat.format(new Date(instant))
 }
 
 export function daysFrom(isoDate, count) {
@@ -27,6 +31,11 @@ export function formatTime(instant) {
 
 export function formatDate(isoDate) {
   return isoDate.split('-').reverse().join('/')
+}
+
+export function formatInstantDate(instant) {
+  const isoDate = toIsoDate(instant)
+  return `${formatWeekday(isoDate)}, ${formatDate(isoDate)}`
 }
 
 export function formatDayMonth(isoDate) {
