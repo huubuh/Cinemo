@@ -2,19 +2,26 @@ import * as m from 'motion/react-m'
 import { useId } from 'react'
 import { formatDayMonth, formatWeekday, today } from '../../lib/date.js'
 
+// scrollIntoView cuộn cả trang
+function scrollToCenter(button) {
+  const row = button?.parentElement
+  if (row) row.scrollLeft = button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2
+}
+
 export default function DatePicker({ days, value, onChange }) {
   const firstDay = today()
   const highlightId = useId()
   return (
     <m.div
       layoutScroll
-      className="-m-1 flex gap-2 overflow-x-auto p-1 [scrollbar-width:none]"
+      className="relative -m-1 flex gap-2 overflow-x-auto scroll-smooth p-1 motion-reduce:scroll-auto [scrollbar-width:none]"
       role="group"
       aria-label="Chọn ngày"
     >
       {days.map((day) => (
         <button
           key={day}
+          ref={day === value ? scrollToCenter : undefined}
           type="button"
           className="relative isolate flex min-w-24 shrink-0 flex-col items-center rounded border border-border bg-card px-3 py-2 transition-colors hover:border-foreground aria-pressed:border-primary aria-pressed:text-primary-foreground"
           aria-pressed={day === value}

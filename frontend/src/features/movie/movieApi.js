@@ -6,6 +6,8 @@ export const NOW_SHOWING = 'NOW_SHOWING'
 export const UPCOMING = 'UPCOMING'
 export const ENDED = 'ENDED'
 
+export const STATUS_LABELS = { [NOW_SHOWING]: 'Đang chiếu', [UPCOMING]: 'Sắp chiếu' }
+
 const MAX_PAGE_SIZE = 100
 
 export const moviesQuery = (params) =>

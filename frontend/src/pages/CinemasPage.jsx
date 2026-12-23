@@ -14,7 +14,7 @@ export default function CinemasPage() {
       <h1 className="mb-8 text-[3rem] sm:mb-12 sm:text-[4rem] lg:text-[6rem]">Rạp Cinemo</h1>
       {isPending && <div className="h-80 rounded bg-muted" role="status" aria-label="Đang tải danh sách rạp" />}
       {isLoadingError && <ErrorMessage query={query} />}
-      {cinemas?.length === 0 && <p>Hiện chưa có rạp nào mở cửa.</p>}
+      {cinemas?.length === 0 && <p>Chưa có rạp nào mở cửa</p>}
       {byCity.map(([city, items]) => (
         <section key={city} className="grid gap-x-10 border-t border-border py-8 lg:grid-cols-[320px_minmax(0,1fr)]">
           <h2 className="mb-4 text-[2rem] sm:text-[2.5rem]">{city}</h2>

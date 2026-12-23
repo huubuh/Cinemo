@@ -4,12 +4,12 @@ import { formatDate } from '../../lib/date.js'
 import { formatDuration } from '../../lib/format.js'
 import AgeBadge from './AgeBadge.jsx'
 import { categoryNames } from './categoryNames.js'
+import { NOW_SHOWING } from './movieApi.js'
 import MoviePoster from './MoviePoster.jsx'
 import MovieTitle from './MovieTitle.jsx'
 import { POSTER_TRANSITION } from './usePosterTransition.js'
 
-const LAYOUT =
-  'grid gap-8 sm:grid-cols-[240px_minmax(0,1fr)] sm:gap-10 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-16'
+const LAYOUT = 'grid gap-8 sm:grid-cols-[240px_minmax(0,1fr)] sm:gap-10 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-16'
 const POSTER = 'w-[min(60vw,260px)] sm:w-full'
 const INFO = 'flex min-w-0 flex-col items-start gap-6'
 
@@ -38,7 +38,9 @@ export default function MovieDetail({ movie, scheduleId }) {
         <div className="flex flex-wrap gap-3">
           {scheduleId && (
             <Button asChild>
-              <Link to={{ search, hash: scheduleId }}>Xem lịch chiếu</Link>
+              <Link to={{ search, hash: scheduleId }}>
+                {movie.status === NOW_SHOWING ? 'Đặt vé' : 'Xem lịch chiếu'}
+              </Link>
             </Button>
           )}
           {movie.trailerUrl && (

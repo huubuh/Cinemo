@@ -18,6 +18,11 @@
   --accent-foreground: var(--foreground);
   --destructive: #ff7a7a;
 
+  --seat-standard: #566178;
+  --seat-vip: #7a63c4;
+  --seat-couple: #b0507a;
+  --seat-taken: #1b202b;
+
   --border: #2e3644;
   --input: #7a869a;
   --ring: var(--primary);
@@ -44,6 +49,10 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-seat-standard: var(--seat-standard);
+  --color-seat-vip: var(--seat-vip);
+  --color-seat-couple: var(--seat-couple);
+  --color-seat-taken: var(--seat-taken);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
