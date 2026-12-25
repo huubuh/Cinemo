@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Table(name = "payments")
@@ -18,7 +19,10 @@ import java.time.Instant;
 @Setter
 @NoArgsConstructor
 public class Payment extends BaseEntity {
+    @Column(name = "booking_id", nullable = false)
+    private UUID bookingId;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "booking_id", insertable = false, updatable = false)
     private Booking booking;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)

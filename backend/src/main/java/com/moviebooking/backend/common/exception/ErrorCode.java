@@ -54,7 +54,9 @@ public enum ErrorCode {
     SHOWTIME_NOT_BOOKABLE(1504, "Suất chiếu đã bắt đầu, không thể đặt vé", HttpStatus.CONFLICT),
     SEAT_PRICE_NOT_SET(1505, "Suất chiếu chưa có giá cho loại ghế đã chọn", HttpStatus.CONFLICT),
     BOOKING_NOT_PENDING(1506, "Đơn đặt vé không còn ở trạng thái chờ thanh toán", HttpStatus.CONFLICT),
-    BOOKING_EXPIRED(1507, "Đơn đặt vé đã hết thời gian giữ ghế", HttpStatus.CONFLICT);
+    BOOKING_EXPIRED(1507, "Đơn đặt vé đã hết thời gian giữ ghế", HttpStatus.CONFLICT),
+
+    PAYMENT_UNAVAILABLE(1601, "Thanh toán online tạm thời chưa khả dụng", HttpStatus.SERVICE_UNAVAILABLE);
 
     private final int code;
     private final String message;
