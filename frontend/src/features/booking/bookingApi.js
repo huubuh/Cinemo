@@ -43,4 +43,9 @@ async function saveBooking(request) {
 
 export const createBooking = (values) => saveBooking(apiPost('/bookings', values, { auth: true }))
 
-export const cancelBooking = (id) => saveBooking(apiPost(`/bookings/${id}/cancel`, undefined, { auth: true }))
+// Đơn có thể vừa đổi trạng thái
+export const cancelBooking = (id) =>
+  saveBooking(apiPost(`/bookings/${id}/cancel`, undefined, { auth: true })).catch((error) => {
+    queryClient.invalidateQueries(bookingQuery(id))
+    throw error
+  })

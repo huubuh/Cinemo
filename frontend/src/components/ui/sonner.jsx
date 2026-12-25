@@ -13,6 +13,17 @@ export default function Toaster() {
         '--border-radius': 'var(--radius)',
         fontFamily: 'inherit',
       }}
+      toastOptions={{
+        actionButtonStyle: {
+          height: 44,
+          paddingInline: 16,
+          border: '1px solid var(--input)',
+          background: 'transparent',
+          color: 'inherit',
+          fontSize: 14,
+          fontWeight: 600,
+        },
+      }}
     />
   )
 }

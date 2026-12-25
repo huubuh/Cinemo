@@ -8,7 +8,7 @@ export const ENDED = 'ENDED'
 
 export const STATUS_LABELS = { [NOW_SHOWING]: 'Đang chiếu', [UPCOMING]: 'Sắp chiếu' }
 
-const MAX_PAGE_SIZE = 100
+export const MAX_PAGE_SIZE = 100
 
 export const moviesQuery = (params) =>
   queryOptions({

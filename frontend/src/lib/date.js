@@ -13,12 +13,18 @@ export function toIsoDate(instant) {
   return dateFormat.format(new Date(instant))
 }
 
+export function addDays(isoDate, count) {
+  const day = new Date(isoDate)
+  day.setUTCDate(day.getUTCDate() + count)
+  return day.toISOString().slice(0, 10)
+}
+
 export function daysFrom(isoDate, count) {
-  return Array.from({ length: count }, (_, index) => {
-    const day = new Date(isoDate)
-    day.setUTCDate(day.getUTCDate() + index)
-    return day.toISOString().slice(0, 10)
-  })
+  return Array.from({ length: count }, (_, index) => addDays(isoDate, index))
+}
+
+export function toInstant(isoDate, time = '00:00') {
+  return Date.parse(`${isoDate}T${time}:00+07:00`)
 }
 
 export function formatWeekday(isoDate) {
@@ -29,13 +35,24 @@ export function formatTime(instant) {
   return timeFormat.format(new Date(instant))
 }
 
+export function formatTimeRange({ startsAt, endsAt }) {
+  return `${formatTime(startsAt)} ~ ${formatTime(endsAt)}`
+}
+
 export function formatDate(isoDate) {
   return isoDate.split('-').reverse().join('/')
 }
 
-export function formatInstantDate(instant) {
-  const isoDate = toIsoDate(instant)
+export function formatDateRange(from, to) {
+  return to ? `${formatDate(from)} – ${formatDate(to)}` : `Từ ${formatDate(from)}`
+}
+
+export function formatLongDate(isoDate) {
   return `${formatWeekday(isoDate)}, ${formatDate(isoDate)}`
+}
+
+export function formatInstantDate(instant) {
+  return formatLongDate(toIsoDate(instant))
 }
 
 export function formatDayMonth(isoDate) {

@@ -1,8 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { apiGet } from '../../lib/apiClient.js'
 import { queryClient } from '../../lib/queryClient.js'
-
-export const SCREEN_TYPES = { TWO_D: '2D', THREE_D: '3D', IMAX: 'IMAX' }
+import { SCREEN_TYPES } from '../cinema/roomTypes.js'
 
 // Phòng IMAX trùng tên định dạng
 export const roomLabel = ({ roomName, screenType }) => [...new Set([roomName, SCREEN_TYPES[screenType]])].join(', ')

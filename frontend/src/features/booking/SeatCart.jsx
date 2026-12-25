@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Button } from '../../components/ui/button.jsx'
 import { formatMoney } from '../../lib/format.js'
 import { bookedSeats } from './bookingApi.js'
-import { SEAT_TYPES } from './Seat.jsx'
+import { SEAT_TYPES } from '../cinema/roomTypes.js'
 import { seatLabels } from './useSeatSelection.js'
 
 export default function SeatCart({ selected, heldBooking, error, pending, onRemove, onHold }) {

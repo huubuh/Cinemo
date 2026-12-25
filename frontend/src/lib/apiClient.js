@@ -13,6 +13,8 @@ export function isNotFound(error) {
   return error?.status === 404 || error?.status === 400
 }
 
+const dropBlank = (key, value) => (value === '' ? undefined : value)
+
 async function send(path, { method = 'GET', params = {}, body, token, signal }) {
   const query = new URLSearchParams(
     Object.entries(params).filter(([, value]) => value !== undefined && value !== null && value !== ''),
@@ -25,7 +27,7 @@ async function send(path, { method = 'GET', params = {}, body, token, signal }) 
     response = await fetch(`/api${path}${query.size ? `?${query}` : ''}`, {
       method,
       headers,
-      body: body && JSON.stringify(body),
+      body: body && JSON.stringify(body, dropBlank),
       signal,
     })
   } catch (error) {
@@ -77,3 +79,9 @@ const request = (path, { auth, ...options }) => (auth ? sendWithAuth : send)(pat
 export const apiGet = (path, options = {}) => request(path, options)
 
 export const apiPost = (path, body, options = {}) => request(path, { ...options, method: 'POST', body })
+
+export const apiPut = (path, body, options = {}) => request(path, { ...options, method: 'PUT', body })
+
+export const apiPatch = (path, body, options = {}) => request(path, { ...options, method: 'PATCH', body })
+
+export const apiDelete = (path, options = {}) => request(path, { ...options, method: 'DELETE' })

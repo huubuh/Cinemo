@@ -27,11 +27,16 @@ function AlertDialogTitle({ className, ...props }) {
   return <AlertDialogPrimitive.Title className={cn('font-sans text-xl font-semibold', className)} {...props} />
 }
 
+function AlertDialogDescription({ className, ...props }) {
+  return <AlertDialogPrimitive.Description className={cn('text-muted-foreground', className)} {...props} />
+}
+
 export {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
+  AlertDialogDescription,
   AlertDialogTitle,
   AlertDialogTrigger,
 }

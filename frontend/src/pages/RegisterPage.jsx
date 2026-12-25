@@ -1,8 +1,9 @@
 import { useForm } from 'react-hook-form'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
+import ApiForm from '../components/ApiForm.jsx'
 import FormField from '../components/FormField.jsx'
+import TextLink from '../components/TextLink.jsx'
 import { register } from '../features/auth/authApi.js'
-import AuthForm from '../features/auth/AuthForm.jsx'
 import AuthPage from '../features/auth/AuthPage.jsx'
 import GoogleSignIn from '../features/auth/GoogleSignIn.jsx'
 import { emailRules, newPasswordRules, PASSWORD_HINT } from '../features/auth/rules.js'
@@ -22,7 +23,7 @@ export default function RegisterPage() {
 
   return (
     <AuthPage title="Đăng ký" description={state?.purpose}>
-      <AuthForm
+      <ApiForm
         form={form}
         onSubmit={handleRegister}
         fieldByCode={{ 1002: 'email', 1109: 'password' }}
@@ -55,17 +56,13 @@ export default function RegisterPage() {
           error={errors.password}
           {...form.register('password', newPasswordRules)}
         />
-      </AuthForm>
+      </ApiForm>
       <GoogleSignIn />
       <p className="mt-6 text-center text-muted-foreground">
         Đã có tài khoản?{' '}
-        <Link
-          to="/login"
-          state={state}
-          className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline"
-        >
+        <TextLink to="/login" state={state}>
           Đăng nhập
-        </Link>
+        </TextLink>
       </p>
     </AuthPage>
   )

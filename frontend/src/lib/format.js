@@ -7,3 +7,5 @@ export function formatMoney(amount) {
 export function formatDuration(minutes) {
   return `${minutes} phút`
 }
+
+export const toOptions = (labels) => Object.entries(labels).map(([value, label]) => ({ value, label }))

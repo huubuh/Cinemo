@@ -1,5 +1,5 @@
 import { cn } from 'cn'
-import { formatInstantDate, formatTime } from '../../lib/date.js'
+import { formatInstantDate, formatTimeRange } from '../../lib/date.js'
 import AgeBadge from '../movie/AgeBadge.jsx'
 import MoviePoster from '../movie/MoviePoster.jsx'
 import { POSTER_TRANSITION } from '../movie/usePosterTransition.js'
@@ -26,7 +26,7 @@ export default function ShowtimeInfo({ showtime, movie, cinema, compact = false 
         </h1>
         <div className={cn('flex flex-col gap-1', compact && 'max-sm:flex-row max-sm:flex-wrap max-sm:gap-x-2 max-sm:text-sm')}>
           <p className="w-fit font-semibold tabular-nums" style={SHOWTIME_TRANSITION}>
-            {formatTime(showtime.startsAt)} ~ {formatTime(showtime.endsAt)}
+            {formatTimeRange(showtime)}
           </p>
           <p>{formatInstantDate(showtime.startsAt)}</p>
         </div>

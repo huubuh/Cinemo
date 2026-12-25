@@ -1,8 +1,9 @@
 import { useForm } from 'react-hook-form'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
+import ApiForm from '../components/ApiForm.jsx'
 import FormField from '../components/FormField.jsx'
+import TextLink from '../components/TextLink.jsx'
 import { EMAIL_NOT_VERIFIED, ensureVerificationSent, login } from '../features/auth/authApi.js'
-import AuthForm from '../features/auth/AuthForm.jsx'
 import AuthPage from '../features/auth/AuthPage.jsx'
 import ForgotPasswordLink from '../features/auth/ForgotPasswordLink.jsx'
 import GoogleSignIn from '../features/auth/GoogleSignIn.jsx'
@@ -26,7 +27,7 @@ export default function LoginPage() {
 
   return (
     <AuthPage title="Đăng nhập" description={state?.purpose}>
-      <AuthForm form={form} onSubmit={handleLogin} submitLabel="Đăng nhập" pendingLabel="Đang đăng nhập…">
+      <ApiForm form={form} onSubmit={handleLogin} submitLabel="Đăng nhập" pendingLabel="Đang đăng nhập…">
         <FormField
           label="Email"
           type="email"
@@ -44,17 +45,13 @@ export default function LoginPage() {
           error={errors.password}
           {...form.register('password', { required: 'Mật khẩu không được để trống' })}
         />
-      </AuthForm>
+      </ApiForm>
       <GoogleSignIn />
       <p className="mt-6 text-center text-muted-foreground">
         Chưa có tài khoản?{' '}
-        <Link
-          to="/register"
-          state={state}
-          className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline"
-        >
+        <TextLink to="/register" state={state}>
           Đăng ký
-        </Link>
+        </TextLink>
       </p>
     </AuthPage>
   )
