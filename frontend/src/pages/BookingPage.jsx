@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import BackLink from '../components/BackLink.jsx'
 import ErrorMessage from '../components/ErrorMessage.jsx'
 import { Button } from '../components/ui/button.jsx'
@@ -10,6 +10,8 @@ import BookingSummary from '../features/booking/BookingSummary.jsx'
 import CancelBooking from '../features/booking/CancelBooking.jsx'
 import HoldTimer from '../features/booking/HoldTimer.jsx'
 import TicketList from '../features/booking/TicketList.jsx'
+import PayButton from '../features/payment/PayButton.jsx'
+import { readVnpayResult } from '../features/payment/paymentApi.js'
 import ShowtimeInfo, { ShowtimeInfoSkeleton } from '../features/showtime/ShowtimeInfo.jsx'
 import { schedulePath } from '../features/showtime/schedulePath.js'
 import { showtimeQuery } from '../features/showtime/showtimeApi.js'
@@ -21,7 +23,9 @@ const seatPath = (booking) => `/showtimes/${booking.showtimeId}?seats=${bookedSe
 
 export default function BookingPage() {
   const { id } = useParams()
-  const query = useQuery(bookingQuery(id))
+  const [searchParams] = useSearchParams()
+  const payment = readVnpayResult(searchParams)
+  const query = useQuery(bookingQuery(id, payment.paid))
   const booking = query.data
   const { data: showtime } = useQuery({ ...showtimeQuery(booking?.showtimeId), enabled: Boolean(booking) })
   const notFound = isNotFound(query.error)
@@ -40,13 +44,13 @@ export default function BookingPage() {
         {query.isPending && <ShowtimeInfoSkeleton />}
         {notFound && <h1>Không tìm thấy đơn này</h1>}
         {query.isLoadingError && !notFound && <ErrorMessage query={query} />}
-        {booking && <BookingContent booking={booking} />}
+        {booking && <BookingContent booking={booking} payment={payment} />}
       </div>
     </>
   )
 }
 
-function BookingContent({ booking }) {
+function BookingContent({ booking, payment }) {
   const { query, showtime, movie, cinema } = useShowtimeDetails(booking.showtimeId)
   const secondsLeft = useSecondsLeft(Date.parse(booking.expiresAt))
   const pending = booking.status === 'PENDING' && secondsLeft > 0
@@ -68,16 +72,22 @@ function BookingContent({ booking }) {
         </div>
       )}
       <div className="flex flex-col gap-6 border-t border-dashed border-input p-4 py-6 sm:p-8">
-        {pending && <HoldTimer expiresAt={booking.expiresAt} secondsLeft={secondsLeft} />}
+        {pending && !payment.paid && <HoldTimer expiresAt={booking.expiresAt} secondsLeft={secondsLeft} />}
         {(expired || cancelled) && (
           <p className="font-semibold" role="status">
             {expired ? 'Đã hết thời gian giữ ghế' : 'Đơn đã hủy'}
           </p>
         )}
         <BookingSummary booking={booking} />
-        {pending && (
+        {pending && payment.paid && (
+          <p className="text-center font-semibold" role="status">
+            Đang xác nhận thanh toán…
+          </p>
+        )}
+        {(expired || cancelled) && payment.paid && <p>Nếu đã bị trừ tiền, hãy liên hệ rạp kèm mã đơn</p>}
+        {pending && !payment.paid && (
           <>
-            <p className="text-center text-sm text-muted-foreground">Đơn đang chờ rạp xác nhận</p>
+            <PayButton bookingId={booking.id} returnError={payment.error} />
             <div className="grid grid-cols-2 gap-3">
               <CancelBooking booking={booking} />
               <Button asChild variant="outline">

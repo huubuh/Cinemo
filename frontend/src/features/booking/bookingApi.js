@@ -5,6 +5,7 @@ import { queryClient } from '../../lib/queryClient.js'
 export const MAX_SEATS = 8
 
 const POLL_INTERVAL = 15_000
+const PAID_POLL_INTERVAL = 2_000
 
 export const seatMapQuery = (showtimeId) =>
   queryOptions({
@@ -25,12 +26,12 @@ export const isHeld = (booking) => booking.status === 'PENDING' && Date.parse(bo
 
 export const bookedSeats = (booking, separator = ', ') => booking.seats.map((seat) => seat.seatLabel).join(separator)
 
-// Chờ rạp xác nhận
-export const bookingQuery = (id) =>
+// Chờ VNPAY báo kết quả
+export const bookingQuery = (id, paid = false) =>
   queryOptions({
     queryKey: ['me', 'booking', id],
     queryFn: ({ signal }) => apiGet(`/bookings/${encodeURIComponent(id)}`, { auth: true, signal }),
-    refetchInterval: ({ state }) => state.data && isHeld(state.data) && POLL_INTERVAL,
+    refetchInterval: ({ state }) => state.data && isHeld(state.data) && (paid ? PAID_POLL_INTERVAL : POLL_INTERVAL),
   })
 
 async function saveBooking(request) {
