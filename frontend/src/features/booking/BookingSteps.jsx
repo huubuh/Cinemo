@@ -1,7 +1,7 @@
 import { cn } from 'cn'
 import { Link } from 'react-router-dom'
 
-const STEPS = ['Lịch chiếu', 'Chọn ghế', 'Xác nhận', 'Vé']
+const STEPS = ['Lịch chiếu', 'Chọn ghế', 'Thanh toán', 'Vé']
 
 export default function BookingSteps({ step, links = [] }) {
   return (

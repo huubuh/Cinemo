@@ -39,6 +39,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/payments/vnpay/ipn").permitAll()
                         .requestMatchers(HttpMethod.GET, "/movies", "/movies/*", "/categories", "/categories/*",
                                 "/cinemas", "/cinemas/*", "/cinemas/*/rooms", "/rooms/*/layout",
                                 "/showtimes", "/showtimes/*", "/showtimes/*/prices", "/showtimes/*/seats").permitAll()
