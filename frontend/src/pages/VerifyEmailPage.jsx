@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form'
 import { Navigate, useLocation } from 'react-router-dom'
+import ApiForm from '../components/ApiForm.jsx'
 import { resendVerification, verifyEmail } from '../features/auth/authApi.js'
-import AuthForm from '../features/auth/AuthForm.jsx'
 import AuthPage from '../features/auth/AuthPage.jsx'
 import OtpField from '../features/auth/OtpField.jsx'
 import SentToEmail from '../features/auth/SentToEmail.jsx'
@@ -21,15 +21,16 @@ export default function VerifyEmailPage() {
         </>
       }
     >
-      <AuthForm
+      <ApiForm
         form={form}
         onSubmit={({ otp }) => verifyEmail({ email, otp })}
         fieldByCode={{ 1104: 'otp' }}
+        clearOnError="otp"
         submitLabel="Xác minh"
         pendingLabel="Đang xác minh…"
       >
         <OtpField form={form} sentAt={state.sentAt} onResend={() => resendVerification(email)} />
-      </AuthForm>
+      </ApiForm>
     </AuthPage>
   )
 }

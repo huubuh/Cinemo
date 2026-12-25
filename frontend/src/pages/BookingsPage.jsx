@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import ErrorMessage from '../components/ErrorMessage.jsx'
 import Pagination from '../components/Pagination.jsx'
 import { Button } from '../components/ui/button.jsx'
 import { bookingsQuery } from '../features/booking/bookingApi.js'
 import BookingCard from '../features/booking/BookingCard.jsx'
+import { useListParams } from '../lib/useListParams.js'
 
 export default function BookingsPage() {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const page = Math.max(0, (Number.parseInt(searchParams.get('page'), 10) || 1) - 1)
+  const { page, setPage } = useListParams()
   const query = useQuery(bookingsQuery(page))
   const { data, isPending, isLoadingError } = query
 
@@ -35,11 +35,7 @@ export default function BookingsPage() {
               </li>
             ))}
           </ul>
-          <Pagination
-            page={data.page}
-            totalPages={data.totalPages}
-            onChange={(next) => setSearchParams(next > 0 ? { page: next + 1 } : {})}
-          />
+          <Pagination page={data.page} totalPages={data.totalPages} onChange={setPage} />
         </>
       )}
     </div>

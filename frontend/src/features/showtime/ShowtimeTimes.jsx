@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import { formatTime } from '../../lib/date.js'
 import { rememberSchedule } from './schedulePath.js'
-import { SCREEN_TYPES } from './showtimeApi.js'
+import { SCREEN_TYPES } from '../cinema/roomTypes.js'
 import { useShowtimeTransition } from './useShowtimeTransition.js'
 
 export default function ShowtimeTimes({ showtimes }) {

@@ -1,9 +1,9 @@
 import { useForm } from 'react-hook-form'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
+import ApiForm from '../components/ApiForm.jsx'
 import FormField from '../components/FormField.jsx'
 import { forgotPassword, resetPassword } from '../features/auth/authApi.js'
-import AuthForm from '../features/auth/AuthForm.jsx'
 import AuthPage from '../features/auth/AuthPage.jsx'
 import OtpField from '../features/auth/OtpField.jsx'
 import { newPasswordRules, PASSWORD_HINT } from '../features/auth/rules.js'
@@ -31,12 +31,12 @@ export default function ResetPasswordPage() {
         </>
       }
     >
-      <AuthForm
+      <ApiForm
         form={form}
         onSubmit={handleReset}
         fieldByCode={{ 1104: 'otp', 1106: 'newPassword', 1109: 'newPassword' }}
+        clearOnError="otp"
         submitLabel="Đặt lại mật khẩu"
-        pendingLabel="Đang lưu…"
       >
         <OtpField
           form={form}
@@ -52,7 +52,7 @@ export default function ResetPasswordPage() {
           error={form.formState.errors.newPassword}
           {...form.register('newPassword', newPasswordRules)}
         />
-      </AuthForm>
+      </ApiForm>
     </AuthPage>
   )
 }

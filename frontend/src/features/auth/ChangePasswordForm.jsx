@@ -1,8 +1,8 @@
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
+import ApiForm from '../../components/ApiForm.jsx'
 import FormField from '../../components/FormField.jsx'
 import { changePassword } from './authApi.js'
-import AuthForm from './AuthForm.jsx'
 import ForgotPasswordLink from './ForgotPasswordLink.jsx'
 import { newPasswordRules, PASSWORD_HINT } from './rules.js'
 
@@ -16,12 +16,11 @@ export default function ChangePasswordForm({ email }) {
   }
 
   return (
-    <AuthForm
+    <ApiForm
       form={form}
       onSubmit={handleChange}
       fieldByCode={{ 1105: 'currentPassword', 1106: 'newPassword', 1109: 'newPassword' }}
       submitLabel="Lưu mật khẩu mới"
-      pendingLabel="Đang lưu…"
     >
       <FormField
         label="Mật khẩu hiện tại"
@@ -39,6 +38,6 @@ export default function ChangePasswordForm({ email }) {
         error={errors.newPassword}
         {...form.register('newPassword', newPasswordRules)}
       />
-    </AuthForm>
+    </ApiForm>
   )
 }

@@ -1,6 +1,6 @@
 import { UserRoundIcon } from 'lucide-react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { useSession } from '../lib/session.js'
+import { isAdmin, useSession } from '../lib/session.js'
 import styles from './Header.module.css'
 
 const LINK_CLASS = 'inline-flex min-h-11 items-center font-semibold hover:text-primary aria-[current=page]:text-primary'
@@ -12,6 +12,7 @@ const LINKS = [
 
 export default function Header() {
   const session = useSession((state) => state.session)
+  const admin = useSession(isAdmin)
   const { pathname, search, state } = useLocation()
   return (
     <header className={`sticky top-0 z-10 ${styles.header}`}>
@@ -27,6 +28,11 @@ export default function Header() {
           ))}
           {session ? (
             <>
+              {admin && (
+                <Link to="/admin" className={`${LINK_CLASS} max-sm:hidden`}>
+                  Quản trị
+                </Link>
+              )}
               <NavLink to="/bookings" className={LINK_CLASS}>
                 Vé<span className="max-sm:sr-only">&nbsp;của tôi</span>
               </NavLink>

@@ -1,8 +1,8 @@
 import { useForm } from 'react-hook-form'
 import { useLocation, useNavigate } from 'react-router-dom'
+import ApiForm from '../components/ApiForm.jsx'
 import FormField from '../components/FormField.jsx'
 import { forgotPassword } from '../features/auth/authApi.js'
-import AuthForm from '../features/auth/AuthForm.jsx'
 import AuthPage from '../features/auth/AuthPage.jsx'
 import { emailRules } from '../features/auth/rules.js'
 
@@ -18,7 +18,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthPage title="Quên mật khẩu">
-      <AuthForm form={form} onSubmit={handleSend} submitLabel="Gửi mã" pendingLabel="Đang gửi mã…">
+      <ApiForm form={form} onSubmit={handleSend} submitLabel="Gửi mã" pendingLabel="Đang gửi mã…">
         <FormField
           label="Email"
           type="email"
@@ -27,7 +27,7 @@ export default function ForgotPasswordPage() {
           error={form.formState.errors.email}
           {...form.register('email', emailRules)}
         />
-      </AuthForm>
+      </ApiForm>
     </AuthPage>
   )
 }

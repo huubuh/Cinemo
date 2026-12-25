@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query'
-import { useSearchParams } from 'react-router-dom'
 import ErrorMessage from '../components/ErrorMessage.jsx'
 import Pagination from '../components/Pagination.jsx'
 import { moviesQuery, NOW_SHOWING, UPCOMING } from '../features/movie/movieApi.js'
@@ -7,29 +6,19 @@ import MovieFilters from '../features/movie/MovieFilters.jsx'
 import MovieGrid, { MovieGridSkeleton } from '../features/movie/MovieGrid.jsx'
 import NoMovies from '../features/movie/NoMovies.jsx'
 import StatusTabs from '../features/movie/StatusTabs.jsx'
+import { useListParams } from '../lib/useListParams.js'
 
 const PAGE_SIZE = 12
 
 export default function MoviesPage() {
-  const [searchParams, setSearchParams] = useSearchParams()
+  const { searchParams, page, setPage, updateParams } = useListParams()
   const status = searchParams.get('status') === UPCOMING ? UPCOMING : NOW_SHOWING
   const q = searchParams.get('q') ?? ''
   const categoryId = searchParams.get('category') ?? ''
-  const page = Math.max(0, (Number.parseInt(searchParams.get('page'), 10) || 1) - 1)
 
   const params = { status, q, categoryId, page, size: PAGE_SIZE }
   const query = useQuery(moviesQuery(params))
   const { data, isPending, isLoadingError } = query
-
-  function updateParams(changes) {
-    const next = new URLSearchParams(searchParams)
-    next.delete('page')
-    for (const [name, value] of Object.entries(changes)) {
-      if (value) next.set(name, value)
-      else next.delete(name)
-    }
-    setSearchParams(next)
-  }
 
   return (
     <div className="page-container pt-8 pb-16">
@@ -42,18 +31,14 @@ export default function MoviesPage() {
       {data?.content.length > 0 && (
         <>
           <MovieGrid movies={data.content} />
-          <Pagination
-            page={page}
-            totalPages={data.totalPages}
-            onChange={(nextPage) => updateParams({ page: String(nextPage + 1) })}
-          />
+          <Pagination page={page} totalPages={data.totalPages} onChange={setPage} />
         </>
       )}
       {data?.content.length === 0 && (
         <NoMovies
           params={params}
           onChangeStatus={(next) => updateParams({ status: next })}
-          onClear={() => setSearchParams({ status })}
+          onClear={() => updateParams({ q: '', category: '' })}
         />
       )}
     </div>
