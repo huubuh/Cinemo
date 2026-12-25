@@ -1,12 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import ErrorMessage from '../components/ErrorMessage.jsx'
 import { Button } from '../components/ui/button.jsx'
 import { logout, profileQuery } from '../features/auth/authApi.js'
 import ChangePasswordForm from '../features/auth/ChangePasswordForm.jsx'
+import { isAdmin, useSession } from '../lib/session.js'
 
 export default function AccountPage() {
   const [changingPassword, setChangingPassword] = useState(false)
+  const admin = useSession(isAdmin)
   const query = useQuery(profileQuery)
   const { data: user, isPending, isLoadingError } = query
   const facts = [
@@ -33,6 +36,11 @@ export default function AccountPage() {
         </>
       )}
       <div className="flex flex-wrap gap-3">
+        {admin && (
+          <Button asChild variant="outline" className="sm:hidden">
+            <Link to="/admin">Quản trị</Link>
+          </Button>
+        )}
         <Button
           type="button"
           variant="outline"
