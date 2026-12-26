@@ -12,6 +12,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Entity
 @Table(name = "users")
@@ -39,7 +40,10 @@ public class User extends BaseEntity {
     @Column(nullable = false, length = 30)
     private AccountStatus status = AccountStatus.ACTIVE;
     private int loyaltyPoints;
+    @Column(name = "cinema_id")
+    private UUID cinemaId;
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cinema_id", insertable = false, updatable = false)
     private Cinema cinema;
 
     public void ensureActive() {
