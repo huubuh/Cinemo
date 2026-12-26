@@ -51,8 +51,8 @@ public class MovieServiceImpl implements MovieService {
         LocalDate today = today();
         var page = movieRepository.findAll(MovieSpecifications.filter(q, categoryId, status,
                 today, includeHidden), pageable);
-        return new PageResponse<>(page.getContent().stream().map(movie -> movieMapper.toResponse(movie, today)).toList(),
-                page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages());
+        return PageResponse.of(page,
+                page.getContent().stream().map(movie -> movieMapper.toResponse(movie, today)).toList());
     }
 
     @Override

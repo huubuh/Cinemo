@@ -187,8 +187,7 @@ public class BookingServiceImpl implements BookingService {
     public PageResponse<BookingResponse> listMine(UUID customerId, int page, int size) {
         var bookings = bookingRepository.findAllByCustomerId(customerId,
                 PageRequest.of(page, size, Sort.by(Sort.Order.desc("createdAt"), Sort.Order.asc("id"))));
-        return new PageResponse<>(toResponses(bookings.getContent()), bookings.getNumber(), bookings.getSize(),
-                bookings.getTotalElements(), bookings.getTotalPages());
+        return PageResponse.of(bookings, toResponses(bookings.getContent()));
     }
 
     @Override
