@@ -17,6 +17,7 @@
   --accent: #1f2530;
   --accent-foreground: var(--foreground);
   --destructive: #ff7a7a;
+  --success: #4cc38a;
 
   --seat-standard: #566178;
   --seat-vip: #7a63c4;
@@ -49,6 +50,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-success: var(--success);
   --color-seat-standard: var(--seat-standard);
   --color-seat-vip: var(--seat-vip);
   --color-seat-couple: var(--seat-couple);
@@ -68,11 +70,19 @@
   --font-display: 'Phudu', var(--font-sans);
   --animate-fade: fade 200ms ease-out;
   --animate-rise: rise 200ms ease-out;
+  --animate-pop: pop 150ms ease-out;
 
   @keyframes rise {
     from {
       opacity: 0;
       translate: 0 12px;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.95;
     }
   }
 
