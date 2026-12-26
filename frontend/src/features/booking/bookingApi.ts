@@ -5,6 +5,13 @@ import type { Booking, ShowtimeSeatMap } from './types.ts'
 
 export const MAX_SEATS = 8
 
+export const BOOKING_STATUSES: Record<Booking['status'], string> = {
+  PENDING: 'Chờ thanh toán',
+  CONFIRMED: 'Đã xác nhận',
+  CANCELLED: 'Đã hủy',
+  EXPIRED: 'Hết thời gian giữ',
+}
+
 const POLL_INTERVAL = 15_000
 const PAID_POLL_INTERVAL = 2_000
 

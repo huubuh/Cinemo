@@ -47,3 +47,12 @@ export interface Booking {
   seats: { seatId: string; seatLabel: string; price: number }[]
   tickets: Ticket[]
 }
+
+export interface AdminBooking extends Pick<Booking, 'id' | 'code' | 'status' | 'totalAmount' | 'createdAt'> {
+  customerName: string | null
+  customerEmail: string | null
+  movieTitle: string | null
+  startsAt: string | null
+  roomName: string | null
+  cinemaName: string
+}

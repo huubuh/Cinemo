@@ -1,23 +1,18 @@
 import { Link } from 'react-router-dom'
-import { formatInstantDate, formatTime } from '../../lib/date.ts'
+import { formatMoment, formatTime } from '../../lib/date.ts'
 import { formatMoney } from '../../lib/format.ts'
 import MoviePoster from '../movie/MoviePoster.tsx'
 import { useShowtimeDetails } from '../showtime/useShowtimeDetails.ts'
-import { bookedSeats, isHeld } from './bookingApi.ts'
+import { BOOKING_STATUSES, bookedSeats, isHeld } from './bookingApi.ts'
 import type { Booking } from './types.ts'
-
-const STATUS: Partial<Record<Booking['status'], string>> = {
-  CONFIRMED: 'Đã xác nhận',
-  CANCELLED: 'Đã hủy',
-  EXPIRED: 'Hết thời gian giữ',
-}
 
 export default function BookingCard({ booking }: { booking: Booking }) {
   const { showtime, movie, cinema } = useShowtimeDetails(booking.showtimeId)
   const status = booking.status === 'PENDING' && !isHeld(booking) ? 'EXPIRED' : booking.status
   const ended = status === 'CONFIRMED' && showtime && Date.parse(showtime.endsAt) <= Date.now()
   const active = status === 'PENDING' || (status === 'CONFIRMED' && !ended)
-  const label = ended ? 'Đã chiếu' : (STATUS[status] ?? `Giữ ghế đến ${formatTime(booking.expiresAt)}`)
+  const statusLabel = status === 'PENDING' ? `Giữ ghế đến ${formatTime(booking.expiresAt)}` : BOOKING_STATUSES[status]
+  const label = ended ? 'Đã chiếu' : statusLabel
   return (
     <Link
       to={`/bookings/${booking.id}`}
@@ -31,9 +26,7 @@ export default function BookingCard({ booking }: { booking: Booking }) {
           {movie?.title ?? `Đơn ${booking.code}`}
         </p>
         {showtime && (
-          <p className="tabular-nums">
-            {formatTime(showtime.startsAt)}, {formatInstantDate(showtime.startsAt)}
-          </p>
+          <p className="tabular-nums">{formatMoment(showtime.startsAt)}</p>
         )}
         {showtime && cinema && (
           <p className="text-muted-foreground">
