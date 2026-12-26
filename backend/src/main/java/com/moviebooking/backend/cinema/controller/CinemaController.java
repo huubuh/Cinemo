@@ -5,7 +5,9 @@ import com.moviebooking.backend.cinema.dto.request.CinemaStatusRequest;
 import com.moviebooking.backend.cinema.dto.request.RoomRequest;
 import com.moviebooking.backend.cinema.dto.response.CinemaResponse;
 import com.moviebooking.backend.cinema.dto.response.RoomResponse;
+import com.moviebooking.backend.cinema.dto.response.SaleProductResponse;
 import com.moviebooking.backend.cinema.service.CinemaService;
+import com.moviebooking.backend.cinema.service.ProductService;
 import com.moviebooking.backend.cinema.service.RoomService;
 import com.moviebooking.backend.common.dto.response.ApiResponse;
 import jakarta.validation.Valid;
@@ -34,6 +36,7 @@ public class CinemaController {
 
     private final CinemaService cinemaService;
     private final RoomService roomService;
+    private final ProductService productService;
 
     @GetMapping
     public ApiResponse<List<CinemaResponse>> list(@RequestParam(required = false) @Size(max = 100) String city) {
@@ -48,6 +51,11 @@ public class CinemaController {
     @GetMapping("/{id}/rooms")
     public ApiResponse<List<RoomResponse>> listRooms(@PathVariable UUID id) {
         return ApiResponse.<List<RoomResponse>>builder().result(roomService.listByCinema(id)).build();
+    }
+
+    @GetMapping("/{id}/products")
+    public ApiResponse<List<SaleProductResponse>> listProducts(@PathVariable UUID id) {
+        return ApiResponse.<List<SaleProductResponse>>builder().result(productService.listForSale(id)).build();
     }
 
     @PostMapping

@@ -1,5 +1,7 @@
 package com.moviebooking.backend.booking.controller;
 
+import com.moviebooking.backend.booking.dto.request.BookingCouponRequest;
+import com.moviebooking.backend.booking.dto.request.BookingProductsRequest;
 import com.moviebooking.backend.booking.dto.request.BookingRequest;
 import com.moviebooking.backend.booking.dto.response.BookingResponse;
 import com.moviebooking.backend.booking.service.BookingService;
@@ -15,6 +17,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -50,6 +53,25 @@ public class BookingController {
     @GetMapping("/{id}")
     public ApiResponse<BookingResponse> getById(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
         return ApiResponse.<BookingResponse>builder().result(bookingService.getMine(id, userId(jwt))).build();
+    }
+
+    @PutMapping("/{id}/products")
+    public ApiResponse<BookingResponse> setProducts(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
+                                                    @Valid @RequestBody BookingProductsRequest request) {
+        return ApiResponse.<BookingResponse>builder()
+                .result(bookingService.setProducts(id, userId(jwt), request)).build();
+    }
+
+    @PutMapping("/{id}/coupon")
+    public ApiResponse<BookingResponse> setCoupon(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
+                                                  @Valid @RequestBody BookingCouponRequest request) {
+        return ApiResponse.<BookingResponse>builder()
+                .result(bookingService.setCoupon(id, userId(jwt), request)).build();
+    }
+
+    @PostMapping("/{id}/confirm")
+    public ApiResponse<BookingResponse> confirmFree(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        return ApiResponse.<BookingResponse>builder().result(bookingService.confirmFree(id, userId(jwt))).build();
     }
 
     @PostMapping("/{id}/cancel")

@@ -1,5 +1,6 @@
 import { XIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import FormError from '../../components/FormError.tsx'
 import { Button } from '../../components/ui/button.tsx'
 import { formatMoney } from '../../lib/format.ts'
 import { bookedSeats } from './bookingApi.ts'
@@ -58,11 +59,7 @@ export default function SeatCart({ selected, heldBooking, error, pending, onRemo
             </>
           )}
         </div>
-        {error && (
-          <p className="mb-4 text-sm text-destructive" role="alert">
-            {error}
-          </p>
-        )}
+        <FormError message={error} className="mb-4" />
         {heldBooking && !unchanged && !pending && (
           <p className="mb-4 text-sm text-muted-foreground">
             Đổi ghế sẽ hủy đơn đang giữ {bookedSeats(heldBooking)}.{' '}

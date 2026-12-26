@@ -143,7 +143,7 @@ public class PaymentServiceImpl implements PaymentService {
         if (SUCCESS_CODE.equals(params.get("vnp_ResponseCode"))
                 && SUCCESS_CODE.equals(params.get("vnp_TransactionStatus"))) {
             if (confirmBooking) {
-                bookingService.confirm(payment.getBookingId());
+                bookingService.confirmPaid(payment.getBookingId(), payment.getAmount());
             }
             payment.setStatus(PaymentStatus.SUCCESS);
             payment.setPaidAt(Instant.now());
