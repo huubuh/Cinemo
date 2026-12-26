@@ -1,5 +1,6 @@
 package com.moviebooking.backend.booking.repository;
 
+import com.moviebooking.backend.booking.dto.response.BookingSummaryResponse;
 import com.moviebooking.backend.booking.model.Booking;
 import com.moviebooking.backend.booking.model.enums.BookingStatus;
 import jakarta.persistence.LockModeType;
@@ -35,6 +36,20 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
     long lockCustomerShowtime(@Param("key") String key);
 
     Page<Booking> findAllByCustomerId(UUID customerId, Pageable pageable);
+
+    // Đơn quầy có thể thiếu khách, suất
+    @Query("""
+            select new com.moviebooking.backend.booking.dto.response.BookingSummaryResponse(
+                b.id, b.code, u.fullName, u.email, m.title, s.startsAt, c.name, r.name,
+                b.status, b.totalAmount, b.createdAt)
+            from Booking b
+            join b.cinema c left join b.customer u
+            left join b.showtime s left join s.movie m left join s.room r
+            where (:status is null or b.status = :status)
+              and (locate(:q, lower(b.code)) > 0 or locate(:q, u.email) > 0 or locate(:q, lower(u.fullName)) > 0)
+            order by b.createdAt desc, b.id
+            """)
+    Page<BookingSummaryResponse> search(@Param("q") String q, @Param("status") BookingStatus status, Pageable pageable);
 
     // SKIP LOCKED: bỏ qua đơn đang bị transaction khác khóa
     @Lock(LockModeType.PESSIMISTIC_WRITE)

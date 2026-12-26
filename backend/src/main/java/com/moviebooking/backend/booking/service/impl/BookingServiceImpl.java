@@ -2,6 +2,7 @@ package com.moviebooking.backend.booking.service.impl;
 
 import com.moviebooking.backend.booking.dto.request.BookingRequest;
 import com.moviebooking.backend.booking.dto.response.BookingResponse;
+import com.moviebooking.backend.booking.dto.response.BookingSummaryResponse;
 import com.moviebooking.backend.booking.dto.response.SeatMapResponse;
 import com.moviebooking.backend.booking.dto.response.TicketResponse;
 import com.moviebooking.backend.booking.mapper.BookingMapper;
@@ -25,6 +26,7 @@ import com.moviebooking.backend.common.dto.response.PageResponse;
 import com.moviebooking.backend.common.exception.AppException;
 import com.moviebooking.backend.common.exception.ErrorCode;
 import com.moviebooking.backend.common.util.DbUtils;
+import com.moviebooking.backend.common.util.TextUtils;
 import com.moviebooking.backend.common.util.TimeUtils;
 import com.moviebooking.backend.showtime.dto.event.ShowtimeCancelledEvent;
 import com.moviebooking.backend.showtime.dto.response.SeatPriceResponse;
@@ -51,6 +53,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -188,6 +191,13 @@ public class BookingServiceImpl implements BookingService {
         var bookings = bookingRepository.findAllByCustomerId(customerId,
                 PageRequest.of(page, size, Sort.by(Sort.Order.desc("createdAt"), Sort.Order.asc("id"))));
         return PageResponse.of(bookings, toResponses(bookings.getContent()));
+    }
+
+    @Override
+    public PageResponse<BookingSummaryResponse> list(String q, BookingStatus status, int page, int size) {
+        String keyword = Objects.requireNonNullElse(TextUtils.stripToNull(q), "").toLowerCase(Locale.ROOT);
+        var bookings = bookingRepository.search(keyword, status, PageRequest.of(page, size));
+        return PageResponse.of(bookings, bookings.getContent());
     }
 
     @Override

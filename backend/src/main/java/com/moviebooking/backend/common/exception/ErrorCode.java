@@ -58,6 +58,14 @@ public enum ErrorCode {
     SEAT_PRICE_NOT_SET(1505, "Suất chiếu chưa có giá cho loại ghế đã chọn", HttpStatus.CONFLICT),
     BOOKING_NOT_PENDING(1506, "Đơn đặt vé không còn ở trạng thái chờ thanh toán", HttpStatus.CONFLICT),
     BOOKING_EXPIRED(1507, "Đơn đặt vé đã hết thời gian giữ ghế", HttpStatus.CONFLICT),
+    PROMOTION_NOT_FOUND(1508, "Không tìm thấy ưu đãi", HttpStatus.NOT_FOUND),
+    COUPON_NOT_FOUND(1509, "Không tìm thấy mã giảm giá", HttpStatus.NOT_FOUND),
+    COUPON_EXISTED(1510, "Mã giảm giá đã tồn tại", HttpStatus.CONFLICT),
+    COUPON_IN_USE(1511, "Mã đã có người dùng, không thể sửa mã hoặc mức giảm", HttpStatus.CONFLICT),
+    INVALID_PROMOTION_DATES(1512, "Thời gian kết thúc phải sau thời gian bắt đầu", HttpStatus.BAD_REQUEST),
+    INVALID_PERCENTAGE(1513, "Mức giảm theo phần trăm tối đa là 100", HttpStatus.BAD_REQUEST),
+    INVALID_USAGE_LIMIT(1514, "Tổng lượt dùng không được ít hơn số lượt đã dùng", HttpStatus.BAD_REQUEST),
+    GIFT_NOT_FOUND(1515, "Không tìm thấy quà", HttpStatus.NOT_FOUND),
 
     PAYMENT_UNAVAILABLE(1601, "Thanh toán online tạm thời chưa khả dụng", HttpStatus.SERVICE_UNAVAILABLE);
 

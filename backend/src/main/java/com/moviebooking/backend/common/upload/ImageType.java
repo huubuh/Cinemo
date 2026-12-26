@@ -7,7 +7,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum ImageType {
     POSTER("cinemo/posters"),
-    PRODUCT("cinemo/products");
+    PRODUCT("cinemo/products"),
+    PROMOTION("cinemo/promotions"),
+    GIFT("cinemo/gifts");
 
     private final String folder;
 }

@@ -57,6 +57,14 @@ export function formatInstantDate(instant: Instant) {
   return formatLongDate(toIsoDate(instant))
 }
 
+export function formatMoment(instant: Instant) {
+  return `${formatTime(instant)}, ${formatInstantDate(instant)}`
+}
+
+export function formatShortMoment(instant: Instant) {
+  return `${formatTime(instant)}, ${formatDate(toIsoDate(instant))}`
+}
+
 export function formatDayMonth(isoDate: string) {
   const [, month, day] = isoDate.split('-')
   return `${day}/${month}`

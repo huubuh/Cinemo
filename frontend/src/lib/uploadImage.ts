@@ -1,6 +1,6 @@
 import { ApiError, apiPost } from './apiClient.ts'
 
-export type ImageType = 'POSTER' | 'PRODUCT'
+export type ImageType = 'POSTER' | 'PRODUCT' | 'PROMOTION' | 'GIFT'
 
 interface UploadSignature {
   uploadUrl: string
