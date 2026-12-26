@@ -1,13 +1,19 @@
 import { useQuery } from '@tanstack/react-query'
+import { ArmchairIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import QueryContent from '../../components/QueryContent.tsx'
+import StatusBadge from '../../components/StatusBadge.tsx'
+import type { Tone } from '../../components/StatusBadge.tsx'
 import { Button } from '../../components/ui/button.tsx'
 import { Dialog } from '../../components/ui/dialog.tsx'
+import { Table, TableActionsCell, TableActionsHead, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowAction } from '../../components/ui/table.tsx'
 import { adminRoomsQuery, ROOM_STATUSES } from './cinemaAdminApi.ts'
 import RoomForm from './RoomForm.tsx'
 import { SCREEN_TYPES } from './roomTypes.ts'
-import type { Room } from './types.ts'
+import type { Room, RoomStatus } from './types.ts'
+
+const STATUS_TONES: Partial<Record<RoomStatus, Tone>> = { AVAILABLE: 'success', CLOSED: 'destructive' }
 
 export default function RoomList({ cinemaId }: { cinemaId: string }) {
   const [editing, setEditing] = useState<Partial<Room> | null>(null)
@@ -29,31 +35,38 @@ export default function RoomList({ cinemaId }: { cinemaId: string }) {
       </div>
       <QueryContent query={query} emptyText="Rạp này chưa có phòng">
         {(rooms) => (
-          <ul>
-            {rooms.map((room) => (
-              <li
-                key={room.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-t border-border py-2"
-              >
-                <div className="wrap-anywhere lg:grid lg:grid-cols-[minmax(0,1fr)_72px_180px_120px] lg:gap-4">
-                  <p className="font-semibold">{room.name}</p>
-                  <p>{SCREEN_TYPES[room.screenType]}</p>
-                  <p className="text-muted-foreground">
+          <Table>
+            <TableHeader>
+              <TableHead>Phòng</TableHead>
+              <TableHead>Màn hình</TableHead>
+              <TableHead>Sơ đồ</TableHead>
+              <TableHead className="w-px">Trạng thái</TableHead>
+              <TableActionsHead />
+            </TableHeader>
+            <TableBody>
+              {rooms.map((room) => (
+                <TableRow key={room.id}>
+                  <TableCell className="wrap-anywhere">
+                    <TableRowAction onClick={() => setEditing(room)}>{room.name}</TableRowAction>
+                  </TableCell>
+                  <TableCell>{SCREEN_TYPES[room.screenType]}</TableCell>
+                  <TableCell className="text-muted-foreground">
                     {room.totalRows > 0 ? `${room.totalRows} hàng, ${room.totalColumns} cột` : 'Chưa có sơ đồ ghế'}
-                  </p>
-                  <p className="text-muted-foreground">{ROOM_STATUSES[room.status]}</p>
-                </div>
-                <div className="flex max-sm:flex-col">
-                  <Button asChild variant="ghost" size="sm">
-                    <Link to={layoutPath(room)}>Sơ đồ ghế</Link>
-                  </Button>
-                  <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(room)}>
-                    Sửa
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ul>
+                  </TableCell>
+                  <TableCell>
+                    <StatusBadge tone={STATUS_TONES[room.status] ?? 'muted'}>{ROOM_STATUSES[room.status]}</StatusBadge>
+                  </TableCell>
+                  <TableActionsCell>
+                    <Button asChild variant="ghost" size="icon">
+                      <Link to={layoutPath(room)} aria-label="Sơ đồ ghế" title="Sơ đồ ghế">
+                        <ArmchairIcon />
+                      </Link>
+                    </Button>
+                  </TableActionsCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </QueryContent>
       {editing && (

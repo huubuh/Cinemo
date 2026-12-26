@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
+import { Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
 import ConfirmButton from '../../components/ConfirmButton.tsx'
 import QueryContent from '../../components/QueryContent.tsx'
 import { Button } from '../../components/ui/button.tsx'
 import { Dialog } from '../../components/ui/dialog.tsx'
+import { Table, TableActionsCell, TableActionsHead, TableBody, TableCell, TableHead, TableHeader, TableRow, TableRowAction } from '../../components/ui/table.tsx'
 import CategoryForm from '../../features/movie/CategoryForm.tsx'
 import { deleteCategory } from '../../features/movie/movieAdminApi.ts'
 import { categoriesQuery } from '../../features/movie/movieApi.ts'
@@ -25,31 +27,31 @@ export default function CategoriesPage() {
     >
       <QueryContent query={query} emptyText="Chưa có thể loại nào">
         {(categories) => (
-          <ul>
-            {categories.map((category) => (
-              <li
-                key={category.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-t border-border py-2"
-              >
-                <div className="wrap-anywhere lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-4">
-                  <p className="font-semibold">{category.name}</p>
-                  <p className="text-muted-foreground">{category.description}</p>
-                </div>
-                <div className="flex">
-                  <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(category)}>
-                    Sửa
-                  </Button>
-                  <ConfirmButton
-                    size="sm"
-                    title={`Xóa thể loại ${category.name}?`}
-                    label="Xóa"
-                    pendingLabel="Đang xóa…"
-                    action={() => deleteCategory(category.id)}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
+          <Table>
+            <TableHeader>
+              <TableHead>Thể loại</TableHead>
+              <TableHead>Mô tả</TableHead>
+              <TableActionsHead />
+            </TableHeader>
+            <TableBody>
+              {categories.map((category) => (
+                <TableRow key={category.id}>
+                  <TableCell className="wrap-anywhere">
+                    <TableRowAction onClick={() => setEditing(category)}>{category.name}</TableRowAction>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground wrap-anywhere">{category.description}</TableCell>
+                  <TableActionsCell>
+                    <ConfirmButton
+                      icon={Trash2Icon}
+                      title={`Xóa thể loại ${category.name}?`}
+                      label="Xóa"
+                      action={() => deleteCategory(category.id)}
+                    />
+                  </TableActionsCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         )}
       </QueryContent>
       {editing && (

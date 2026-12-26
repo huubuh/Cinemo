@@ -25,7 +25,9 @@ export default function MoviesPage() {
       <title>Phim | Cinemo</title>
       <h1 className="sr-only">Phim</h1>
       <StatusTabs status={status} onChange={(next) => updateParams({ status: next })} />
-      <MovieFilters q={q} categoryId={categoryId} onChange={updateParams} />
+      <div className="mt-6 mb-10 sm:mt-8 sm:mb-12">
+        <MovieFilters q={q} categoryId={categoryId} onChange={updateParams} />
+      </div>
       {isPending && <MovieGridSkeleton count={PAGE_SIZE} />}
       {isLoadingError && <ErrorMessage query={query} />}
       {data && data.content.length > 0 && (

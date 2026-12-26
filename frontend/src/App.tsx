@@ -97,9 +97,14 @@ const router = createBrowserRouter([
             lazy: page(() => import('./pages/admin/AdminLayout.tsx')),
             children: [
               { index: true, element: <Navigate to="movies" replace /> },
-              { path: 'movies', lazy: page(() => import('./pages/admin/MoviesPage.tsx')) },
-              { path: 'movies/new', lazy: page(() => import('./pages/admin/MovieFormPage.tsx')) },
-              { path: 'movies/:id', lazy: page(() => import('./pages/admin/MovieFormPage.tsx')) },
+              {
+                path: 'movies',
+                lazy: page(() => import('./pages/admin/MoviesPage.tsx')),
+                children: [
+                  { path: 'new', lazy: page(() => import('./pages/admin/MovieDialog.tsx')) },
+                  { path: ':id', lazy: page(() => import('./pages/admin/MovieDialog.tsx')) },
+                ],
+              },
               { path: 'categories', lazy: page(() => import('./pages/admin/CategoriesPage.tsx')) },
               { path: 'cinemas', lazy: page(() => import('./pages/admin/CinemasPage.tsx')) },
               { path: 'cinemas/:id', lazy: page(() => import('./pages/admin/CinemaPage.tsx')) },

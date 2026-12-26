@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link } from 'react-router-dom'
+import { Link, Outlet, useLocation } from 'react-router-dom'
+import FilterTabs from '../../components/FilterTabs.tsx'
 import Pagination from '../../components/Pagination.tsx'
 import QueryContent from '../../components/QueryContent.tsx'
 import { Button } from '../../components/ui/button.tsx'
+import { Table, TableActionsHead, TableBody, TableHead, TableHeader } from '../../components/ui/table.tsx'
 import AdminMovieRow from '../../features/movie/AdminMovieRow.tsx'
 import { ADMIN_STATUS_LABELS, adminMoviesQuery } from '../../features/movie/movieAdminApi.ts'
 import MovieFilters from '../../features/movie/MovieFilters.tsx'
@@ -12,6 +14,7 @@ import AdminPage from './AdminPage.tsx'
 const TABS: [value: string, text: string][] = [['', 'Tất cả'], ...Object.entries(ADMIN_STATUS_LABELS)]
 
 export default function MoviesPage() {
+  const { search } = useLocation()
   const { searchParams, page, setPage, updateParams } = useListParams()
   const requested = searchParams.get('status') ?? ''
   const status = requested in ADMIN_STATUS_LABELS ? requested : ''
@@ -24,40 +27,41 @@ export default function MoviesPage() {
       title="Phim"
       actions={
         <Button asChild>
-          <Link to="/admin/movies/new">Thêm phim</Link>
+          <Link to={{ pathname: '/admin/movies/new', search }} preventScrollReset>Thêm phim</Link>
         </Button>
       }
     >
-      <div className="flex flex-wrap gap-x-6" role="group" aria-label="Trạng thái chiếu">
-        {TABS.map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            className="min-h-11 text-muted-foreground transition-colors hover:text-foreground aria-pressed:font-semibold aria-pressed:text-primary"
-            aria-pressed={value === status}
-            onClick={() => updateParams({ status: value })}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <FilterTabs
+          label="Trạng thái chiếu"
+          tabs={TABS}
+          value={status}
+          onChange={(next) => updateParams({ status: next })}
+        />
+        <MovieFilters q={q} categoryId={categoryId} onChange={updateParams} />
       </div>
-      <MovieFilters q={q} categoryId={categoryId} onChange={updateParams} />
-      <QueryContent query={query}>
-        {(data) =>
-          data.content.length === 0 ? (
-            <p>Không có phim nào</p>
-          ) : (
-            <>
-              <ul>
+      <QueryContent query={query} emptyText="Không có phim nào">
+        {(data) => (
+          <>
+            <Table>
+              <TableHeader>
+                <TableHead>Phim</TableHead>
+                <TableHead>Thể loại</TableHead>
+                <TableHead>Lịch chiếu</TableHead>
+                <TableHead className="w-px">Trạng thái</TableHead>
+                <TableActionsHead />
+              </TableHeader>
+              <TableBody>
                 {data.content.map((movie) => (
                   <AdminMovieRow key={movie.id} movie={movie} />
                 ))}
-              </ul>
-              <Pagination page={page} totalPages={data.totalPages} onChange={setPage} />
-            </>
-          )
-        }
+              </TableBody>
+            </Table>
+            <Pagination page={page} totalPages={data.totalPages} onChange={setPage} />
+          </>
+        )}
       </QueryContent>
+      <Outlet />
     </AdminPage>
   )
 }

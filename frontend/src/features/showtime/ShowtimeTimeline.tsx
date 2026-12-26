@@ -67,22 +67,22 @@ export default function ShowtimeTimeline({
   }
 
   return (
-    <div className={cn('overflow-x-auto pb-2', loading && 'opacity-50 transition-opacity delay-300')} aria-busy={loading}>
+    <div className={cn('overflow-x-auto', loading && 'opacity-50 transition-opacity delay-300')} aria-busy={loading}>
       <div
         className="grid grid-cols-[96px_minmax(0,1fr)] sm:grid-cols-[128px_minmax(0,1fr)]"
         style={{ minWidth: 128 + hours.length * 48 }}
       >
-        <div className="sticky left-0 z-1 bg-background" />
-        <div className="flex text-xs text-muted-foreground tabular-nums" aria-hidden="true">
+        <div className="sticky left-0 z-1 bg-muted" />
+        <div className="flex bg-muted text-xs text-muted-foreground tabular-nums" aria-hidden="true">
           {hours.map((hour) => (
-            <span key={hour} className="flex-1 pb-2">
+            <span key={hour} className="flex-1 py-3">
               {formatTime(dayStart + hour * HOUR)}
             </span>
           ))}
         </div>
         {rooms.map((room) => (
           <section key={room.id} className="contents" aria-label={room.name}>
-            <div className="sticky left-0 z-1 flex flex-col justify-center border-t border-border bg-background pr-3">
+            <div className="sticky left-0 z-1 flex flex-col justify-center border-t border-border bg-card pr-3 pl-3 sm:pl-4">
               <h2 className="font-sans text-base font-semibold wrap-anywhere">{room.name}</h2>
               <p className="text-sm text-muted-foreground">{SCREEN_TYPES[room.screenType]}</p>
               {room.problem && <p className="text-xs text-destructive">{room.problem}</p>}

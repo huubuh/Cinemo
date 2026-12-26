@@ -4,11 +4,12 @@ import { flushSync } from 'react-dom'
 import QueryContent from '../../components/QueryContent.tsx'
 import TextLink from '../../components/TextLink.tsx'
 import { Button } from '../../components/ui/button.tsx'
-import { formatLongDate, formatTimeRange, today } from '../../lib/date.ts'
+import { formatTimeRange, today } from '../../lib/date.ts'
 import { adminRoomsQuery, ROOM_STATUSES } from '../cinema/cinemaAdminApi.ts'
 import type { Cinema, Room } from '../cinema/types.ts'
 import { allMoviesQuery } from '../movie/movieAdminApi.ts'
 import type { Movie } from '../movie/types.ts'
+import DateNav from './DateNav.tsx'
 import { adminShowtimesQuery } from './showtimeAdminApi.ts'
 import ShowtimeDialog from './ShowtimeDialog.tsx'
 import ShowtimeForm from './ShowtimeForm.tsx'
@@ -20,10 +21,10 @@ import { useShowtimeDrafts } from './useShowtimeDrafts.ts'
 interface ShowtimeBoardProps {
   cinema: Cinema
   date: string
-  onToday: () => void
+  onDateChange: (date: string) => void
 }
 
-export default function ShowtimeBoard({ cinema, date, onToday }: ShowtimeBoardProps) {
+export default function ShowtimeBoard({ cinema, date, onDateChange }: ShowtimeBoardProps) {
   const roomsQuery = useQuery(adminRoomsQuery(cinema.id))
   const moviesQuery = useQuery(allMoviesQuery)
   const showtimesQuery = useQuery(adminShowtimesQuery({ cinemaId: cinema.id, date }))
@@ -46,7 +47,7 @@ export default function ShowtimeBoard({ cinema, date, onToday }: ShowtimeBoardPr
       showtimes={showtimesQuery.data.filter(({ cinemaId }) => cinemaId === cinema.id)}
       prices={prices}
       loading={showtimesQuery.isPlaceholderData}
-      onToday={onToday}
+      onDateChange={onDateChange}
     />
   )
 }
@@ -71,7 +72,7 @@ interface DayScheduleProps extends ShowtimeBoardProps {
   loading: boolean
 }
 
-function DaySchedule({ cinema, date, rooms, movies, showtimes, prices, loading, onToday }: DayScheduleProps) {
+function DaySchedule({ cinema, date, rooms, movies, showtimes, prices, loading, onDateChange }: DayScheduleProps) {
   const [adding, setAdding] = useState(false)
   const [selected, setSelected] = useState<Showtime | null>(null)
   const addButtonRef = useRef<HTMLButtonElement>(null)
@@ -101,39 +102,34 @@ function DaySchedule({ cinema, date, rooms, movies, showtimes, prices, loading, 
 
   return (
     <>
-      <div className="mb-4 flex min-h-11 flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <p className="text-xl font-semibold">{formatLongDate(date)}</p>
-          {date !== today() && (
-            <Button type="button" variant="ghost" size="sm" onClick={onToday}>
-              Hôm nay
-            </Button>
-          )}
-        </div>
-        {canAdd && (
-          <Button
-            ref={addButtonRef}
-            type="button"
-            className={adding ? 'invisible' : undefined}
-            onClick={() => setAdding(true)}
-          >
-            Thêm suất chiếu
-          </Button>
-        )}
-      </div>
       {!cinema.active && (
         <p className="mb-4 text-destructive">Rạp đang ngừng hoạt động nên khách không thấy các suất này</p>
       )}
-      <ShowtimeTimeline
-        date={date}
-        rooms={boardRooms}
-        showtimes={scheduled}
-        drafts={canAdd ? drafting.drafts : []}
-        movieOf={movieOf}
-        loading={loading}
-        onSelect={setSelected}
-        onPick={handlePick}
-      />
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-3">
+          <DateNav date={date} onChange={onDateChange} />
+          {canAdd && (
+            <Button
+              ref={addButtonRef}
+              type="button"
+              className={adding ? 'invisible' : undefined}
+              onClick={() => setAdding(true)}
+            >
+              Thêm suất chiếu
+            </Button>
+          )}
+        </div>
+        <ShowtimeTimeline
+          date={date}
+          rooms={boardRooms}
+          showtimes={scheduled}
+          drafts={canAdd ? drafting.drafts : []}
+          movieOf={movieOf}
+          loading={loading}
+          onSelect={setSelected}
+          onPick={handlePick}
+        />
+      </div>
       {canAdd && adding && (
         <ShowtimeForm
           drafting={drafting}

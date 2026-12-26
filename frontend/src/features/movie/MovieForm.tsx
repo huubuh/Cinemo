@@ -71,7 +71,8 @@ export default function MovieForm({ movie = {}, onSaved }: { movie?: Partial<Mov
                 required: 'Nhập thời lượng',
                 min: { value: 1, message: 'Từ 1 đến 600 phút' },
                 max: { value: 600, message: 'Từ 1 đến 600 phút' },
-                valueAsNumber: true,
+                // Tránh NaN khi ô trống
+                setValueAs: (value: string) => value && Number(value),
               })}
             />
             <FormField
