@@ -37,7 +37,7 @@ export default function SeatSelectionPage() {
 
   const hold = useMutation({
     mutationFn: createBooking,
-    onSuccess: (booking) => navigate(`/bookings/${booking.id}`, { viewTransition: true }),
+    onSuccess: (booking) => navigate(`/bookings/${booking.id}/products`, { viewTransition: true }),
     onError: () => queryClient.invalidateQueries(seatMapQuery(id)),
   })
 

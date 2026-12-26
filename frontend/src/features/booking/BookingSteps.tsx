@@ -1,7 +1,7 @@
 import { cn } from 'cn'
 import { Link } from 'react-router-dom'
 
-const STEPS = ['Lịch chiếu', 'Chọn ghế', 'Thanh toán', 'Vé']
+const STEPS = ['Lịch chiếu', 'Chọn ghế', 'Bắp nước', 'Thanh toán', 'Vé']
 
 export default function BookingSteps({ step, links = [] }: { step: number; links?: (string | undefined)[] }) {
   return (
@@ -10,7 +10,7 @@ export default function BookingSteps({ step, links = [] }: { step: number; links
         const current = index === step
         const link = links[index]
         const className = cn(
-          'flex min-h-11 items-center gap-3 max-sm:justify-center',
+          'flex min-h-11 items-center gap-2 max-sm:justify-center',
           current ? 'font-semibold' : 'text-muted-foreground',
           link && 'text-foreground hover:text-primary',
         )
@@ -31,7 +31,7 @@ export default function BookingSteps({ step, links = [] }: { step: number; links
         return (
           <li
             key={label}
-            className={cn('-mb-px flex-1 border-b-2 border-transparent', current && 'border-primary')}
+            className={cn('-mb-px flex-auto border-b-2 border-transparent', current && 'border-primary')}
             aria-current={current ? 'step' : undefined}
           >
             {link ? (

@@ -55,6 +55,10 @@ export interface Product {
   version: number
 }
 
+export interface SaleProduct extends Omit<Product, 'active' | 'version'> {
+  stockQuantity: number
+}
+
 export interface Stock {
   productId: string
   stockQuantity: number

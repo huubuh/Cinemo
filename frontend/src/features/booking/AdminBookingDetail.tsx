@@ -5,7 +5,8 @@ import StatusBadge from '../../components/StatusBadge.tsx'
 import { formatMoment } from '../../lib/date.ts'
 import { formatMoney } from '../../lib/format.ts'
 import { adminBookingQuery, STATUS_TONES } from './bookingAdminApi.ts'
-import { BookingFact, BookingTotal } from './BookingFact.tsx'
+import BookingCharges from './BookingCharges.tsx'
+import { BookingFact } from './BookingFact.tsx'
 import { BOOKING_STATUSES } from './bookingApi.ts'
 import type { AdminBooking, Booking } from './types.ts'
 
@@ -59,8 +60,8 @@ function Detail({ booking, detail }: { booking: AdminBooking; detail: Booking })
           )
         })}
       </ul>
-      <dl className="border-t border-border pt-6">
-        <BookingTotal amount={detail.totalAmount} />
+      <dl className="flex flex-col gap-3 border-t border-border pt-6">
+        <BookingCharges booking={detail} />
       </dl>
     </div>
   )

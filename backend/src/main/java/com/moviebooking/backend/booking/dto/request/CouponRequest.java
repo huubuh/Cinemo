@@ -34,12 +34,14 @@ public record CouponRequest(
     public interface Update extends Default {}
 
     public CouponRequest {
-        code = TextUtils.stripToNull(code);
-        if (code != null) {
-            code = code.toUpperCase(Locale.ROOT);
-        }
+        code = normalizeCode(code);
         if (discountType == DiscountType.FIXED_AMOUNT) {
             maxDiscountAmount = null;
         }
+    }
+
+    static String normalizeCode(String code) {
+        String stripped = TextUtils.stripToNull(code);
+        return stripped == null ? null : stripped.toUpperCase(Locale.ROOT);
     }
 }

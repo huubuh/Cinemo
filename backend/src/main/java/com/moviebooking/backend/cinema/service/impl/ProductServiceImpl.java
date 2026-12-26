@@ -5,6 +5,7 @@ import com.moviebooking.backend.cinema.dto.request.ProductRequest;
 import com.moviebooking.backend.cinema.dto.request.ProductStatusRequest;
 import com.moviebooking.backend.cinema.dto.response.CinemaProductResponse;
 import com.moviebooking.backend.cinema.dto.response.ProductResponse;
+import com.moviebooking.backend.cinema.dto.response.SaleProductResponse;
 import com.moviebooking.backend.cinema.mapper.ProductMapper;
 import com.moviebooking.backend.cinema.model.Cinema;
 import com.moviebooking.backend.cinema.model.CinemaProduct;
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -93,6 +95,31 @@ public class ProductServiceImpl implements ProductService {
         } catch (DataIntegrityViolationException e) {
             throw new AppException(ErrorCode.CONCURRENT_UPDATE);
         }
+    }
+
+    @Override
+    public List<SaleProductResponse> listForSale(UUID cinemaId) {
+        return cinemaProductRepository.findForSale(cinemaId).stream().map(productMapper::toSaleResponse).toList();
+    }
+
+    @Override
+    @Transactional
+    public List<ProductResponse> changeStock(UUID cinemaId, Map<UUID, Integer> changes) {
+        // Nạp trước, tránh N+1
+        productRepository.findAllById(changes.keySet());
+        List<CinemaProduct> stocks = cinemaProductRepository.findForUpdate(cinemaId, changes.keySet());
+        if (stocks.size() < changes.size()) {
+            throw new AppException(ErrorCode.PRODUCT_UNAVAILABLE);
+        }
+        for (CinemaProduct stock : stocks) {
+            int change = changes.get(stock.getProduct().getId());
+            int remaining = stock.getStockQuantity() + change;
+            if (change < 0 && (remaining < 0 || !stock.isActive() || !stock.getProduct().isActive())) {
+                throw new AppException(ErrorCode.PRODUCT_UNAVAILABLE);
+            }
+            stock.setStockQuantity(remaining);
+        }
+        return stocks.stream().map(CinemaProduct::getProduct).map(productMapper::toResponse).toList();
     }
 
     private Product find(UUID id) {

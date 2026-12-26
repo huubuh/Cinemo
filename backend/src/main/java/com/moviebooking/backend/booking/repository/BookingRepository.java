@@ -7,6 +7,7 @@ import jakarta.persistence.LockModeType;
 import jakarta.persistence.QueryHint;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -35,6 +36,15 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
             nativeQuery = true)
     long lockCustomerShowtime(@Param("key") String key);
 
+    @Query("""
+            select count(b) from Booking b
+            where b.coupon.id = :couponId and b.customerId = :customerId
+              and b.status in (com.moviebooking.backend.booking.model.enums.BookingStatus.PENDING,
+                               com.moviebooking.backend.booking.model.enums.BookingStatus.CONFIRMED)
+            """)
+    long countCouponUses(@Param("couponId") UUID couponId, @Param("customerId") UUID customerId);
+
+    @EntityGraph(attributePaths = "coupon")
     Page<Booking> findAllByCustomerId(UUID customerId, Pageable pageable);
 
     // Đơn quầy có thể thiếu khách, suất

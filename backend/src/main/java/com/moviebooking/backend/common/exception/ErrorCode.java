@@ -39,6 +39,7 @@ public enum ErrorCode {
     INVALID_SEAT_LAYOUT(1304, "Sơ đồ ghế không hợp lệ: ghế nằm ngoài phòng hoặc chồng lên nhau", HttpStatus.BAD_REQUEST),
     SEAT_LAYOUT_IN_USE(1305, "Không thể bỏ ghế đã được dùng cho suất chiếu, hãy chuyển ghế sang trạng thái bảo trì/khóa", HttpStatus.CONFLICT),
     PRODUCT_NOT_FOUND(1306, "Không tìm thấy sản phẩm", HttpStatus.NOT_FOUND),
+    PRODUCT_UNAVAILABLE(1307, "Món vừa hết hoặc không đủ số lượng, vui lòng chọn lại", HttpStatus.CONFLICT),
 
     SHOWTIME_NOT_FOUND(1401, "Không tìm thấy suất chiếu", HttpStatus.NOT_FOUND),
     SHOWTIME_OVERLAP(1402, "Phòng đã có suất chiếu trùng giờ (tính cả thời gian dọn phòng)", HttpStatus.CONFLICT),
@@ -66,8 +67,13 @@ public enum ErrorCode {
     INVALID_PERCENTAGE(1513, "Mức giảm theo phần trăm tối đa là 100", HttpStatus.BAD_REQUEST),
     INVALID_USAGE_LIMIT(1514, "Tổng lượt dùng không được ít hơn số lượt đã dùng", HttpStatus.BAD_REQUEST),
     GIFT_NOT_FOUND(1515, "Không tìm thấy quà", HttpStatus.NOT_FOUND),
+    COUPON_INVALID(1516, "Mã giảm giá không đúng, đã hết hạn hoặc hết lượt", HttpStatus.CONFLICT),
+    COUPON_MIN_ORDER(1517, "Đơn chưa đạt giá trị tối thiểu của mã này", HttpStatus.CONFLICT),
+    COUPON_USED_UP(1518, "Bạn đã dùng hết lượt của mã này", HttpStatus.CONFLICT),
+    PAYMENT_REQUIRED(1519, "Đơn cần được thanh toán", HttpStatus.CONFLICT),
 
-    PAYMENT_UNAVAILABLE(1601, "Thanh toán online tạm thời chưa khả dụng", HttpStatus.SERVICE_UNAVAILABLE);
+    PAYMENT_UNAVAILABLE(1601, "Thanh toán online tạm thời chưa khả dụng", HttpStatus.SERVICE_UNAVAILABLE),
+    PAYMENT_AMOUNT_MISMATCH(1602, "Số tiền thanh toán không khớp với đơn", HttpStatus.CONFLICT);
 
     private final int code;
     private final String message;

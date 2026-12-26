@@ -84,7 +84,10 @@ const router = createBrowserRouter([
       },
       {
         element: <RequireAuth />,
-        children: [{ path: '/bookings/:id', lazy: page(() => import('./pages/BookingPage.tsx')) }],
+        children: [
+          { path: '/bookings/:id', lazy: page(() => import('./pages/BookingPage.tsx')) },
+          { path: '/bookings/:id/products', lazy: page(() => import('./pages/BookingProductsPage.tsx')) },
+        ],
       },
     ],
   },

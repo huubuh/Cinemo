@@ -1,10 +1,12 @@
 package com.moviebooking.backend.booking.mapper;
 
+import com.moviebooking.backend.booking.dto.response.BookingProductResponse;
 import com.moviebooking.backend.booking.dto.response.BookingResponse;
 import com.moviebooking.backend.booking.dto.response.BookingSeatResponse;
 import com.moviebooking.backend.booking.dto.response.SeatMapItemResponse;
 import com.moviebooking.backend.booking.dto.response.TicketResponse;
 import com.moviebooking.backend.booking.model.Booking;
+import com.moviebooking.backend.booking.model.BookingProduct;
 import com.moviebooking.backend.booking.model.BookingSeat;
 import com.moviebooking.backend.booking.model.Ticket;
 import com.moviebooking.backend.booking.model.enums.ShowtimeSeatStatus;
@@ -19,7 +21,12 @@ import java.util.List;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface BookingMapper {
 
-    BookingResponse toResponse(Booking booking, List<BookingSeat> seats, List<TicketResponse> tickets);
+    @Mapping(target = "couponCode", source = "booking.coupon.code")
+    BookingResponse toResponse(Booking booking, List<BookingSeat> seats, List<BookingProduct> products,
+                               List<TicketResponse> tickets);
+
+    @Mapping(target = "name", source = "productName")
+    BookingProductResponse toProductResponse(BookingProduct product);
 
     BookingSeatResponse toSeatResponse(BookingSeat seat);
 

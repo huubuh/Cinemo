@@ -44,7 +44,9 @@ export interface Booking {
   expiresAt: string
   confirmedAt: string | null
   createdAt: string
+  couponCode: string | null
   seats: { seatId: string; seatLabel: string; price: number }[]
+  products: { productId: string; name: string; quantity: number; unitPrice: number }[]
   tickets: Ticket[]
 }
 

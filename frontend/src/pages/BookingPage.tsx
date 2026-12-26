@@ -3,14 +3,17 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import BackLink from '../components/BackLink.tsx'
 import ErrorMessage from '../components/ErrorMessage.tsx'
 import { Button } from '../components/ui/button.tsx'
-import { bookedSeats, bookingQuery } from '../features/booking/bookingApi.ts'
+import { bookingQuery, seatPath } from '../features/booking/bookingApi.ts'
 import BookingHeader from '../features/booking/BookingHeader.tsx'
 import BookingSteps from '../features/booking/BookingSteps.tsx'
 import BookingSummary from '../features/booking/BookingSummary.tsx'
 import CancelBooking from '../features/booking/CancelBooking.tsx'
+import ConfirmFree from '../features/booking/ConfirmFree.tsx'
+import CouponField from '../features/booking/CouponField.tsx'
 import HoldTimer from '../features/booking/HoldTimer.tsx'
 import TicketList from '../features/booking/TicketList.tsx'
 import type { Booking } from '../features/booking/types.ts'
+import { saleProductsQuery } from '../features/cinema/cinemaApi.ts'
 import PayButton from '../features/payment/PayButton.tsx'
 import { type PaymentResult, readVnpayResult } from '../features/payment/paymentApi.ts'
 import ShowtimeInfo, { ShowtimeInfoSkeleton } from '../features/showtime/ShowtimeInfo.tsx'
@@ -20,8 +23,6 @@ import { useShowtimeDetails } from '../features/showtime/useShowtimeDetails.ts'
 import { isNotFound } from '../lib/apiClient.ts'
 import { useSecondsLeft } from '../lib/useSecondsLeft.ts'
 
-const seatPath = (booking: Booking) => `/showtimes/${booking.showtimeId}?seats=${bookedSeats(booking, ',')}`
-
 export default function BookingPage() {
   const { id = '' } = useParams()
   const [searchParams] = useSearchParams()
@@ -29,6 +30,11 @@ export default function BookingPage() {
   const query = useQuery(bookingQuery(id, payment.paid))
   const booking = query.data
   const { data: showtime } = useQuery({ ...showtimeQuery(booking?.showtimeId ?? ''), enabled: Boolean(booking) })
+  const { data: products } = useQuery({
+    ...saleProductsQuery(booking?.cinemaId ?? ''),
+    enabled: booking?.status === 'PENDING',
+  })
+  const productsPath = products?.length ? `/bookings/${id}/products` : undefined
   const notFound = isNotFound(query.error)
 
   return (
@@ -38,7 +44,7 @@ export default function BookingPage() {
       <div className="mx-auto max-w-152 px-4 pt-2 pb-16">
         {booking?.status === 'PENDING' && (
           <div className="mb-4">
-            <BookingSteps step={2} links={[showtime && schedulePath(showtime), seatPath(booking)]} />
+            <BookingSteps step={3} links={[showtime && schedulePath(showtime), seatPath(booking), productsPath]} />
           </div>
         )}
         <BackLink to="/bookings">Vé của tôi</BackLink>
@@ -88,7 +94,12 @@ function BookingContent({ booking, payment }: { booking: Booking; payment: Payme
         {(expired || cancelled) && payment.paid && <p>Nếu đã bị trừ tiền, hãy liên hệ rạp kèm mã đơn</p>}
         {pending && !payment.paid && (
           <>
-            <PayButton bookingId={booking.id} returnError={payment.error} />
+            <CouponField booking={booking} />
+            {booking.totalAmount > 0 ? (
+              <PayButton bookingId={booking.id} returnError={payment.error} />
+            ) : (
+              <ConfirmFree bookingId={booking.id} />
+            )}
             <div className="grid grid-cols-2 gap-3">
               <CancelBooking booking={booking} />
               <Button asChild variant="outline">

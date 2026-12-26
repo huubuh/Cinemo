@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
-import { apiGet, apiPost, type Page } from '../../lib/apiClient.ts'
+import { apiGet, apiPost, apiPut, type Page } from '../../lib/apiClient.ts'
 import { queryClient } from '../../lib/queryClient.ts'
+import { SALE_PRODUCTS_KEY } from '../cinema/cinemaApi.ts'
 import type { Booking, ShowtimeSeatMap } from './types.ts'
 
 export const MAX_SEATS = 8
@@ -36,6 +37,10 @@ export const isHeld = (booking: Booking) => booking.status === 'PENDING' && Date
 export const bookedSeats = (booking: Booking, separator = ', ') =>
   booking.seats.map((seat) => seat.seatLabel).join(separator)
 
+export const seatPath = (booking: Booking) => `/showtimes/${booking.showtimeId}?seats=${bookedSeats(booking, ',')}`
+
+export const ticketTotal = (booking: Booking) => booking.seats.reduce((sum, seat) => sum + seat.price, 0)
+
 // Chờ VNPAY báo kết quả
 export const bookingQuery = (id: string, paid = false) =>
   queryOptions({
@@ -47,17 +52,33 @@ export const bookingQuery = (id: string, paid = false) =>
 async function saveBooking(request: Promise<Booking>) {
   const booking = await request
   queryClient.setQueryData(bookingQuery(booking.id).queryKey, booking)
-  queryClient.invalidateQueries({ queryKey: ['me'] })
+  queryClient.invalidateQueries({ queryKey: ['me'], predicate: ({ queryKey }) => !queryKey.includes(booking.id) })
   queryClient.invalidateQueries(seatMapQuery(booking.showtimeId))
   return booking
 }
 
+const refreshStock = () => {
+  queryClient.invalidateQueries({ queryKey: [SALE_PRODUCTS_KEY] })
+}
+
 export const createBooking = (values: { showtimeId: string; seatIds: string[] }) =>
-  saveBooking(apiPost<Booking>('/bookings', values, { auth: true }))
+  saveBooking(apiPost<Booking>('/bookings', values, { auth: true })).finally(refreshStock)
 
 // Đơn có thể vừa đổi trạng thái
-export const cancelBooking = (id: string) =>
-  saveBooking(apiPost<Booking>(`/bookings/${id}/cancel`, undefined, { auth: true })).catch((error) => {
+const changeBooking = (id: string, request: Promise<Booking>) =>
+  saveBooking(request).catch((error) => {
     queryClient.invalidateQueries(bookingQuery(id))
     throw error
   })
+
+export const cancelBooking = (id: string) =>
+  changeBooking(id, apiPost<Booking>(`/bookings/${id}/cancel`, undefined, { auth: true })).finally(refreshStock)
+
+export const saveBookingProducts = (id: string, products: Record<string, number>) =>
+  changeBooking(id, apiPut<Booking>(`/bookings/${id}/products`, { products }, { auth: true })).finally(refreshStock)
+
+export const saveBookingCoupon = (id: string, code: string) =>
+  changeBooking(id, apiPut<Booking>(`/bookings/${id}/coupon`, { code }, { auth: true }))
+
+export const confirmFreeBooking = (id: string) =>
+  changeBooking(id, apiPost<Booking>(`/bookings/${id}/confirm`, undefined, { auth: true }))

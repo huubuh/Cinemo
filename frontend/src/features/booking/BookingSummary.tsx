@@ -1,5 +1,7 @@
-import { BookingFact, BookingTotal } from './BookingFact.tsx'
-import { bookedSeats } from './bookingApi.ts'
+import { formatMoney } from '../../lib/format.ts'
+import BookingCharges from './BookingCharges.tsx'
+import { BookingFact } from './BookingFact.tsx'
+import { bookedSeats, ticketTotal } from './bookingApi.ts'
 import type { Booking } from './types.ts'
 
 export default function BookingSummary({ booking }: { booking: Booking }) {
@@ -8,9 +10,10 @@ export default function BookingSummary({ booking }: { booking: Booking }) {
       <BookingFact label="Mã đơn">{booking.code}</BookingFact>
       {/* Vé đã ghi tên ghế */}
       {booking.status !== 'CONFIRMED' && <BookingFact label="Ghế">{bookedSeats(booking)}</BookingFact>}
-      <div className="mt-2">
-        <BookingTotal amount={booking.totalAmount} />
-      </div>
+      {(booking.products.length > 0 || booking.couponCode) && (
+        <BookingFact label="Tiền vé">{formatMoney(ticketTotal(booking))}</BookingFact>
+      )}
+      <BookingCharges booking={booking} />
     </dl>
   )
 }
