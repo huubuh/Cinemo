@@ -42,7 +42,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/payments/vnpay/ipn").permitAll()
                         .requestMatchers(HttpMethod.GET, "/movies", "/movies/*", "/categories", "/categories/*",
                                 "/cinemas", "/cinemas/*", "/cinemas/*/rooms", "/rooms/*/layout",
-                                "/showtimes", "/showtimes/*", "/showtimes/*/prices", "/showtimes/*/seats").permitAll()
+                                "/showtimes", "/showtimes/*", "/showtimes/*/prices", "/showtimes/*/seats",
+                                "/promotions", "/promotions/*").permitAll()
                         .requestMatchers("/movies", "/movies/**", "/categories", "/categories/**",
                                 "/cinemas", "/cinemas/**", "/rooms/**", "/showtimes", "/showtimes/**",
                                 "/ticket-prices", "/ticket-prices/**").hasRole("ADMIN")
