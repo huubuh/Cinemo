@@ -8,6 +8,7 @@ const LINKS = [
   ['/admin/categories', 'Thể loại'],
   ['/admin/cinemas', 'Rạp'],
   [SHOWTIMES, 'Suất chiếu'],
+  ['/admin/accounts', 'Tài khoản'],
 ]
 
 export default function AdminLayout() {
@@ -23,7 +24,7 @@ export default function AdminLayout() {
           Cinemo
         </Link>
         <nav
-          className="order-last flex w-full gap-6 lg:order-none lg:flex-1 lg:flex-col lg:gap-1"
+          className="order-last flex w-full flex-wrap gap-x-6 lg:order-none lg:flex-1 lg:flex-col lg:flex-nowrap lg:gap-1"
           aria-label="Menu quản trị"
         >
           {LINKS.map(([to, label]) => (

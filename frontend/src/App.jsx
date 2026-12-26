@@ -105,6 +105,7 @@ const router = createBrowserRouter([
               { path: 'cinemas/:id', lazy: page(() => import('./pages/admin/CinemaPage.jsx')) },
               { path: 'cinemas/:id/rooms/:roomId', lazy: page(() => import('./pages/admin/RoomLayoutPage.jsx')) },
               { path: 'showtimes', lazy: page(() => import('./pages/admin/ShowtimesPage.jsx')) },
+              { path: 'accounts', lazy: page(() => import('./pages/admin/AccountsPage.jsx')) },
               { path: '*', element: <NotFoundPage /> },
             ],
           },

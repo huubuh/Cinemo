@@ -6,7 +6,7 @@ import TextLink from '../components/TextLink.jsx'
 import { register } from '../features/auth/authApi.js'
 import AuthPage from '../features/auth/AuthPage.jsx'
 import GoogleSignIn from '../features/auth/GoogleSignIn.jsx'
-import { emailRules, newPasswordRules, PASSWORD_HINT } from '../features/auth/rules.js'
+import { emailRules, fullNameRules, newPasswordRules, PASSWORD_HINT } from '../features/auth/rules.js'
 
 export default function RegisterPage() {
   const { state } = useLocation()
@@ -35,10 +35,7 @@ export default function RegisterPage() {
           autoComplete="name"
           autoFocus={!state?.fullName}
           error={errors.fullName}
-          {...form.register('fullName', {
-            validate: (value) => value.trim() !== '' || 'Họ tên không được để trống',
-            maxLength: { value: 255, message: 'Họ tên tối đa 255 ký tự' },
-          })}
+          {...form.register('fullName', fullNameRules)}
         />
         <FormField
           label="Email"

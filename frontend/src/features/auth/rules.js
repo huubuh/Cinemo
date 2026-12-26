@@ -4,6 +4,11 @@ export const emailRules = {
   maxLength: { value: 254, message: 'Email tối đa 254 ký tự' },
 }
 
+export const fullNameRules = {
+  validate: (value) => value.trim() !== '' || 'Họ tên không được để trống',
+  maxLength: { value: 255, message: 'Họ tên tối đa 255 ký tự' },
+}
+
 export const PASSWORD_HINT = 'Tối thiểu 8 ký tự'
 
 export const newPasswordRules = {
