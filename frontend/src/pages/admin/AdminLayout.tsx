@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeftIcon, Building2Icon, CalendarDaysIcon, FilmIcon, type LucideIcon, MegaphoneIcon, PopcornIcon, TagsIcon, TicketPercentIcon, UsersIcon } from 'lucide-react'
+import { ArrowLeftIcon, Building2Icon, CalendarDaysIcon, FilmIcon, GiftIcon, type LucideIcon, MegaphoneIcon, PopcornIcon, TagsIcon, TicketPercentIcon, UsersIcon } from 'lucide-react'
 import * as m from 'motion/react-m'
 import { useState } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
@@ -16,6 +16,7 @@ const LINKS: [to: string, label: string, icon: LucideIcon][] = [
   ['/admin/products', 'Bắp nước', PopcornIcon],
   ['/admin/promotions', 'Ưu đãi', MegaphoneIcon],
   ['/admin/coupons', 'Mã giảm giá', TicketPercentIcon],
+  ['/admin/gifts', 'Quà đổi điểm', GiftIcon],
   ['/admin/accounts', 'Tài khoản', UsersIcon],
 ]
 

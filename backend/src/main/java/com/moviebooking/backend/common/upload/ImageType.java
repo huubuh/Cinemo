@@ -8,7 +8,8 @@ import lombok.RequiredArgsConstructor;
 public enum ImageType {
     POSTER("cinemo/posters"),
     PRODUCT("cinemo/products"),
-    PROMOTION("cinemo/promotions");
+    PROMOTION("cinemo/promotions"),
+    GIFT("cinemo/gifts");
 
     private final String folder;
 }

@@ -116,6 +116,7 @@ const router = createBrowserRouter([
               { path: 'products', lazy: page(() => import('./pages/admin/ProductsPage.tsx')) },
               { path: 'promotions', lazy: page(() => import('./pages/admin/PromotionsPage.tsx')) },
               { path: 'coupons', lazy: page(() => import('./pages/admin/CouponsPage.tsx')) },
+              { path: 'gifts', lazy: page(() => import('./pages/admin/GiftsPage.tsx')) },
               { path: 'accounts', lazy: page(() => import('./pages/admin/AccountsPage.tsx')) },
               { path: '*', element: <NotFoundPage /> },
             ],

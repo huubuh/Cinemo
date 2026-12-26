@@ -65,6 +65,7 @@ public enum ErrorCode {
     INVALID_PROMOTION_DATES(1512, "Thời gian kết thúc phải sau thời gian bắt đầu", HttpStatus.BAD_REQUEST),
     INVALID_PERCENTAGE(1513, "Mức giảm theo phần trăm tối đa là 100", HttpStatus.BAD_REQUEST),
     INVALID_USAGE_LIMIT(1514, "Tổng lượt dùng không được ít hơn số lượt đã dùng", HttpStatus.BAD_REQUEST),
+    GIFT_NOT_FOUND(1515, "Không tìm thấy quà", HttpStatus.NOT_FOUND),
 
     PAYMENT_UNAVAILABLE(1601, "Thanh toán online tạm thời chưa khả dụng", HttpStatus.SERVICE_UNAVAILABLE);
 
