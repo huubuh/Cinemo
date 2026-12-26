@@ -7,10 +7,11 @@ import { Table, TableActionsHead, TableBody, TableHead, TableHeader } from '../.
 import { productsQuery } from '../../features/cinema/productAdminApi.ts'
 import ProductForm from '../../features/cinema/ProductForm.tsx'
 import ProductRow from '../../features/cinema/ProductRow.tsx'
+import type { Product } from '../../features/cinema/types.ts'
 import AdminPage from './AdminPage.tsx'
 
 export default function ProductsPage() {
-  const [editing, setEditing] = useState(null)
+  const [editing, setEditing] = useState<Partial<Product> | null>(null)
   const query = useQuery(productsQuery)
 
   return (

@@ -3,9 +3,15 @@ import { useId } from 'react'
 import { useForm } from 'react-hook-form'
 import ApiForm from '../../components/ApiForm.tsx'
 import FormField from '../../components/FormField.tsx'
-import { adminCinemasQuery, saveCinema } from './cinemaAdminApi.ts'
+import { adminCinemasQuery, type CinemaValues, saveCinema } from './cinemaAdminApi.ts'
+import type { Cinema } from './types.ts'
 
-export default function CinemaForm({ cinema = {}, onSaved }) {
+interface CinemaFormProps {
+  cinema?: Partial<Cinema>
+  onSaved: (cinema: Cinema) => void
+}
+
+export default function CinemaForm({ cinema = {}, onSaved }: CinemaFormProps) {
   const { data: cinemas = [] } = useQuery(adminCinemasQuery)
   const citiesId = useId()
   const form = useForm({
@@ -20,12 +26,12 @@ export default function CinemaForm({ cinema = {}, onSaved }) {
   const { register } = form
   const { errors } = form.formState
 
-  async function handleSave({ phone, ...values }) {
+  async function handleSave({ phone, ...values }: CinemaValues) {
     onSaved(await saveCinema(cinema.id, { ...values, phone: phone.replaceAll(/\s/g, '') }))
   }
 
   return (
-    <ApiForm form={form} onSubmit={handleSave} savedMessage={cinema.id && 'Đã lưu rạp'}>
+    <ApiForm form={form} onSubmit={handleSave} savedMessage={cinema.id ? 'Đã lưu rạp' : undefined}>
       <FormField
         label="Tên rạp"
         maxLength={255}

@@ -8,18 +8,19 @@ import AuthPage from '../features/auth/AuthPage.tsx'
 import OtpField from '../features/auth/OtpField.tsx'
 import { newPasswordRules, PASSWORD_HINT } from '../features/auth/rules.ts'
 import SentToEmail from '../features/auth/SentToEmail.tsx'
+import type { AuthState, OtpValues } from '../features/auth/types.ts'
 
 export default function ResetPasswordPage() {
-  const { state } = useLocation()
+  const state: AuthState | null = useLocation().state
   const navigate = useNavigate()
   const form = useForm({ defaultValues: { otp: '', newPassword: '' } })
   const email = state?.email
   if (!email) return <Navigate to="/forgot-password" replace />
 
-  async function handleReset(values) {
-    await resetPassword({ email, ...values })
+  async function handleReset(values: OtpValues) {
+    await resetPassword({ email: email!, ...values })
     toast.success('Đã đổi mật khẩu, mời đăng nhập lại')
-    navigate('/login', { replace: true, state: { from: state.from, purpose: state.purpose, email } })
+    navigate('/login', { replace: true, state: { from: state?.from, purpose: state?.purpose, email } })
   }
 
   return (
@@ -40,7 +41,7 @@ export default function ResetPasswordPage() {
       >
         <OtpField
           form={form}
-          sentAt={state.sentAt}
+          sentAt={state.sentAt ?? 0}
           onResend={() => forgotPassword(email)}
           onComplete={() => form.setFocus('newPassword')}
         />

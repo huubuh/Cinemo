@@ -3,16 +3,26 @@ import RoomFrame from '../../components/RoomFrame.tsx'
 import { formatMoney } from '../../lib/format.ts'
 import { moveFocus } from '../../lib/gridArrows.ts'
 import { SEAT_TYPES, seatClass } from '../cinema/roomTypes.ts'
+import type { SeatType } from '../cinema/types.ts'
 import Seat from './Seat.tsx'
+import type { BookableSeat, ShowtimeSeatMap } from './types.ts'
 
-export default function SeatMap({ seatMap, seats, selected, onToggle }) {
+interface SeatMapProps {
+  seatMap: ShowtimeSeatMap
+  seats: BookableSeat[]
+  selected: BookableSeat[]
+  onToggle: (seat: BookableSeat) => void
+}
+
+export default function SeatMap({ seatMap, seats, selected, onToggle }: SeatMapProps) {
   const { totalRows, totalColumns } = seatMap
-  const [focusedId, setFocusedId] = useState(null)
+  const [focusedId, setFocusedId] = useState<string>()
   const available = seats.filter((seat) => seat.available)
   const tabStop = available.find((seat) => seat.seatId === focusedId) ?? selected[0] ?? available[0]
   const rowLabels = new Map(seats.map((seat) => [seat.rowIndex, seat.rowLabel]))
-  const prices = new Map(seats.filter((seat) => seat.price !== null).map((seat) => [seat.type, seat.price]))
-  const types = Object.keys(SEAT_TYPES).filter((type) => prices.has(type))
+  const prices = new Map<SeatType, number>()
+  for (const { type, price } of seats) if (price !== null) prices.set(type, price)
+  const types = (Object.keys(SEAT_TYPES) as SeatType[]).filter((type) => prices.has(type))
 
   return (
     <>
@@ -21,7 +31,7 @@ export default function SeatMap({ seatMap, seats, selected, onToggle }) {
         totalColumns={totalColumns}
         left="20px"
         right="20px"
-        onKeyDown={(event) => moveFocus(event, available, tabStop, 'seatId')}
+        onKeyDown={(event) => tabStop && moveFocus(event, available, tabStop, 'seatId')}
         onFocus={(event) => setFocusedId(event.target.dataset.cell)}
       >
         {seats.map((seat) => (
@@ -52,7 +62,7 @@ export default function SeatMap({ seatMap, seats, selected, onToggle }) {
             <li key={type} className="flex items-center gap-2">
               <span className={seatClass({ type })} />
               {SEAT_TYPES[type].label}
-              <span className="tabular-nums text-muted-foreground">{formatMoney(prices.get(type))}</span>
+              <span className="tabular-nums text-muted-foreground">{formatMoney(prices.get(type) ?? 0)}</span>
             </li>
           ))}
         </ul>

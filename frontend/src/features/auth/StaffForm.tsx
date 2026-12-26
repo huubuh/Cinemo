@@ -5,12 +5,12 @@ import CinemaSelect from '../cinema/CinemaSelect.tsx'
 import { createStaff } from './accountAdminApi.ts'
 import { emailRules, fullNameRules, newPasswordRules, PASSWORD_HINT } from './rules.ts'
 
-export default function StaffForm({ onSaved }) {
+export default function StaffForm({ onSaved }: { onSaved: () => void }) {
   const form = useForm({ defaultValues: { fullName: '', email: '', password: '', cinemaId: '' } })
   const { control, register } = form
   const { errors } = form.formState
 
-  async function handleSave(values) {
+  async function handleSave(values: Parameters<typeof createStaff>[0]) {
     await createStaff(values)
     onSaved()
   }

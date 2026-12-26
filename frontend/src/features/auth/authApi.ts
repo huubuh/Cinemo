@@ -1,44 +1,46 @@
 import { queryOptions } from '@tanstack/react-query'
-import { apiGet, apiPost } from '../../lib/apiClient.ts'
-import { useSession } from '../../lib/session.ts'
+import { ApiError, apiGet, apiPost } from '../../lib/apiClient.ts'
+import { type Session, useSession } from '../../lib/session.ts'
+import type { User } from './types.ts'
 
 export const EMAIL_NOT_VERIFIED = 1107
 const OTP_SEND_TOO_SOON = 1108
 
 export const profileQuery = queryOptions({
   queryKey: ['me', 'profile'],
-  queryFn: ({ signal }) => apiGet('/users/me', { auth: true, signal }),
+  queryFn: ({ signal }) => apiGet<User>('/users/me', { auth: true, signal }),
 })
 
-async function signIn(path, body) {
-  useSession.getState().setSession(await apiPost(path, body))
+async function signIn(path: string, body: object) {
+  useSession.getState().setSession(await apiPost<Session>(path, body))
 }
 
-export const login = (values) => signIn('/auth/login', values)
-export const loginWithGoogle = (idToken) => signIn('/auth/google', { idToken })
-export const verifyEmail = (values) => signIn('/auth/verify-email', values)
+export const login = (values: { email: string; password: string }) => signIn('/auth/login', values)
+export const loginWithGoogle = (idToken?: string) => signIn('/auth/google', { idToken })
+export const verifyEmail = (values: { email: string; otp: string }) => signIn('/auth/verify-email', values)
 
-export const register = (values) => apiPost('/auth/register', values)
-export const resendVerification = (email) => apiPost('/auth/resend-verification', { email })
+export const register = (values: { fullName: string; email: string; password: string }) =>
+  apiPost('/auth/register', values)
+export const resendVerification = (email: string) => apiPost('/auth/resend-verification', { email })
 
 // Mã cũ vẫn dùng được
-export async function ensureVerificationSent(email) {
+export async function ensureVerificationSent(email: string) {
   try {
     await resendVerification(email)
   } catch (error) {
-    if (error.code !== OTP_SEND_TOO_SOON) throw error
+    if (!(error instanceof ApiError) || error.code !== OTP_SEND_TOO_SOON) throw error
   }
 }
 
-export const forgotPassword = (email) => apiPost('/auth/forgot-password', { email })
+export const forgotPassword = (email: string) => apiPost('/auth/forgot-password', { email })
 
 // Backend đã thu hồi mọi phiên
-export async function resetPassword(values) {
+export async function resetPassword(values: { email: string; otp: string; newPassword: string }) {
   await apiPost('/auth/reset-password', values)
   useSession.getState().setSession(null)
 }
 
-export async function changePassword(values) {
+export async function changePassword(values: { currentPassword: string; newPassword: string }) {
   await apiPost('/auth/change-password', values, { auth: true })
   useSession.getState().setSession(null)
 }
@@ -46,5 +48,5 @@ export async function changePassword(values) {
 export function logout() {
   const { session, setSession } = useSession.getState()
   setSession(null)
-  apiPost('/auth/logout', { refreshToken: session.refreshToken }).catch(() => {})
+  apiPost('/auth/logout', { refreshToken: session?.refreshToken }).catch(() => {})
 }

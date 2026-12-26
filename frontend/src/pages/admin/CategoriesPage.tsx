@@ -7,10 +7,11 @@ import { Dialog } from '../../components/ui/dialog.tsx'
 import CategoryForm from '../../features/movie/CategoryForm.tsx'
 import { deleteCategory } from '../../features/movie/movieAdminApi.ts'
 import { categoriesQuery } from '../../features/movie/movieApi.ts'
+import type { Category } from '../../features/movie/types.ts'
 import AdminPage from './AdminPage.tsx'
 
 export default function CategoriesPage() {
-  const [editing, setEditing] = useState(null)
+  const [editing, setEditing] = useState<Partial<Category> | null>(null)
   const query = useQuery(categoriesQuery)
 
   return (

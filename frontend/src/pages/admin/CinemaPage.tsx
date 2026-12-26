@@ -15,12 +15,12 @@ import TicketPrices from '../../features/showtime/TicketPrices.tsx'
 import AdminPage from './AdminPage.tsx'
 
 export default function CinemaPage() {
-  const { id } = useParams()
+  const { id = '' } = useParams()
   const [editing, setEditing] = useState(false)
   const query = useQuery(adminCinemaQuery(id))
   const cinema = query.data
   const { mutate, isPending } = useMutation({
-    mutationFn: () => toggleCinema(cinema),
+    mutationFn: toggleCinema,
     onError: (error) => toast.error(error.message),
   })
 
@@ -40,7 +40,7 @@ export default function CinemaPage() {
                 action={() => toggleCinema(cinema)}
               />
             ) : (
-              <Button type="button" variant="ghost" disabled={isPending} onClick={() => mutate()}>
+              <Button type="button" variant="ghost" disabled={isPending} onClick={() => mutate(cinema)}>
                 Mở lại rạp
               </Button>
             )}
@@ -52,7 +52,7 @@ export default function CinemaPage() {
       }
     >
       <QueryContent query={query}>
-        {() => (
+        {(cinema) => (
           <div className="flex flex-col gap-12">
             <div className="-mt-6 text-muted-foreground">
               <p className={cinema.active ? 'text-foreground' : 'text-destructive'}>

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
+import type { AuthState } from './types.ts'
 
-export default function SentToEmail({ state, editPath }) {
+export default function SentToEmail({ state, editPath }: { state: AuthState; editPath: string }) {
   return (
     <span className="inline-block max-w-full">
       {state.email}

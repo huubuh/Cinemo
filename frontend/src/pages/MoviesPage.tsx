@@ -12,7 +12,7 @@ const PAGE_SIZE = 12
 
 export default function MoviesPage() {
   const { searchParams, page, setPage, updateParams } = useListParams()
-  const status = searchParams.get('status') === UPCOMING ? UPCOMING : NOW_SHOWING
+  const status: typeof NOW_SHOWING | typeof UPCOMING = searchParams.get('status') === UPCOMING ? UPCOMING : NOW_SHOWING
   const q = searchParams.get('q') ?? ''
   const categoryId = searchParams.get('category') ?? ''
 
@@ -28,7 +28,7 @@ export default function MoviesPage() {
       <MovieFilters q={q} categoryId={categoryId} onChange={updateParams} />
       {isPending && <MovieGridSkeleton count={PAGE_SIZE} />}
       {isLoadingError && <ErrorMessage query={query} />}
-      {data?.content.length > 0 && (
+      {data && data.content.length > 0 && (
         <>
           <MovieGrid movies={data.content} />
           <Pagination page={page} totalPages={data.totalPages} onChange={setPage} />

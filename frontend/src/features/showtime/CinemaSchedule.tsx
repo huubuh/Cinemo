@@ -5,22 +5,25 @@ import { formatDuration } from '../../lib/format.ts'
 import AgeBadge from '../movie/AgeBadge.tsx'
 import { movieQuery } from '../movie/movieApi.ts'
 import MoviePoster from '../movie/MoviePoster.tsx'
+import type { Movie } from '../movie/types.ts'
 import { usePosterTransition } from '../movie/usePosterTransition.ts'
 import DatePicker from './DatePicker.tsx'
 import NoShowtimes from './NoShowtimes.tsx'
 import { showtimesQuery } from './showtimeApi.ts'
 import ShowtimeTimes, { ShowtimeTimesSkeleton } from './ShowtimeTimes.tsx'
+import type { Showtime } from './types.ts'
 import { useScheduleDate } from './useScheduleDate.ts'
 
-export default function CinemaSchedule({ cinemaId }) {
+export default function CinemaSchedule({ cinemaId }: { cinemaId: string }) {
   const { days, date, setDate } = useScheduleDate()
   const showtimes = useQuery(showtimesQuery({ cinemaId, date }))
   const byMovie = Map.groupBy(showtimes.data ?? [], (showtime) => showtime.movieId)
   // API chỉ trả movieId
-  const movies = useQueries({ queries: [...byMovie.keys()].map(movieQuery) })
+  const movies = useQueries({ queries: [...byMovie.keys()].map((id) => movieQuery(id)) })
   const queries = [showtimes, ...movies]
   const failed = queries.find((query) => query.isLoadingError)
   const ready = queries.every((query) => query.data)
+  const loadedMovies = movies.flatMap(({ data }) => data ?? [])
 
   return (
     <section>
@@ -31,7 +34,7 @@ export default function CinemaSchedule({ cinemaId }) {
       {failed && <ErrorMessage query={failed} />}
       {ready &&
         (movies.length > 0 ? (
-          <MovieList key={date} movies={movies} byMovie={byMovie} date={date} />
+          <MovieList key={date} movies={loadedMovies} byMovie={byMovie} date={date} />
         ) : (
           <NoShowtimes params={{ cinemaId }} cinemaIds={[cinemaId]} days={days} date={date} onPickDate={setDate} />
         ))}
@@ -40,17 +43,17 @@ export default function CinemaSchedule({ cinemaId }) {
   )
 }
 
-function MovieList({ movies, byMovie, date }) {
+function MovieList({ movies, byMovie, date }: { movies: Movie[]; byMovie: Map<string, Showtime[]>; date: string }) {
   return (
     <ul className="animate-rise">
-      {movies.map(({ data: movie }) => (
-        <CinemaMovie key={movie.id} movie={movie} date={date} showtimes={byMovie.get(movie.id)} />
+      {movies.map((movie) => (
+        <CinemaMovie key={movie.id} movie={movie} date={date} showtimes={byMovie.get(movie.id) ?? []} />
       ))}
     </ul>
   )
 }
 
-function CinemaMovie({ movie, date, showtimes }) {
+function CinemaMovie({ movie, date, showtimes }: { movie: Movie; date: string; showtimes: Showtime[] }) {
   const posterStyle = usePosterTransition(movie.id)
   return (
     <li

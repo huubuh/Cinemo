@@ -5,10 +5,16 @@ import FormSelect from '../../components/FormSelect.tsx'
 import { today } from '../../lib/date.ts'
 import { toOptions } from '../../lib/format.ts'
 import { SCREEN_TYPES, SEAT_OPTIONS } from '../cinema/roomTypes.ts'
-import { saveTicketPrice, WEEKDAYS } from './ticketPriceApi.ts'
+import { saveTicketPrice, type TicketPriceValues, WEEKDAYS } from './ticketPriceApi.ts'
+import type { TicketPrice } from './types.ts'
 
-export default function TicketPriceForm({ price, onSaved }) {
-  const form = useForm({
+interface TicketPriceFormProps {
+  price: Partial<TicketPrice> & Pick<TicketPrice, 'cinemaId'>
+  onSaved: () => void
+}
+
+export default function TicketPriceForm({ price, onSaved }: TicketPriceFormProps) {
+  const form = useForm<TicketPriceValues>({
     defaultValues: {
       cinemaId: price.cinemaId,
       screenType: price.screenType ?? 'TWO_D',
@@ -23,7 +29,7 @@ export default function TicketPriceForm({ price, onSaved }) {
   const { control, register } = form
   const { errors } = form.formState
 
-  async function handleSave(values) {
+  async function handleSave(values: TicketPriceValues) {
     await saveTicketPrice(price.id, values)
     onSaved()
   }

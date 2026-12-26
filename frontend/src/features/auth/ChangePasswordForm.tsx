@@ -6,11 +6,11 @@ import { changePassword } from './authApi.ts'
 import ForgotPasswordLink from './ForgotPasswordLink.tsx'
 import { newPasswordRules, PASSWORD_HINT } from './rules.ts'
 
-export default function ChangePasswordForm({ email }) {
+export default function ChangePasswordForm({ email }: { email?: string }) {
   const form = useForm({ defaultValues: { currentPassword: '', newPassword: '' } })
   const { errors } = form.formState
 
-  async function handleChange(values) {
+  async function handleChange(values: { currentPassword: string; newPassword: string }) {
     await changePassword(values)
     toast.success('Đã đổi mật khẩu, mời đăng nhập lại')
   }

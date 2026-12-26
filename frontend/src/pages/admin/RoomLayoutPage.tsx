@@ -8,7 +8,7 @@ import SeatLayoutEditor from '../../features/cinema/SeatLayoutEditor.tsx'
 import AdminPage from './AdminPage.tsx'
 
 export default function RoomLayoutPage() {
-  const { id, roomId } = useParams()
+  const { id = '', roomId = '' } = useParams()
   const navigate = useNavigate()
   const { data: cinema } = useQuery(adminCinemaQuery(id))
   const { data: rooms } = useQuery(adminRoomsQuery(id))

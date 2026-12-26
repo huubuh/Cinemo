@@ -2,12 +2,13 @@ import { useForm } from 'react-hook-form'
 import ApiForm from '../../components/ApiForm.tsx'
 import FormField from '../../components/FormField.tsx'
 import { saveCategory } from './movieAdminApi.ts'
+import type { Category } from './types.ts'
 
-export default function CategoryForm({ category, onSaved }) {
+export default function CategoryForm({ category, onSaved }: { category: Partial<Category>; onSaved: () => void }) {
   const form = useForm({ defaultValues: { name: category.name ?? '', description: category.description ?? '' } })
   const { errors } = form.formState
 
-  async function handleSave(values) {
+  async function handleSave(values: { name: string; description: string }) {
     await saveCategory(category.id, values)
     onSaved()
   }

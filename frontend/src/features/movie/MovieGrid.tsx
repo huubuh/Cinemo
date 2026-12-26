@@ -1,8 +1,9 @@
 import MovieCard from './MovieCard.tsx'
+import type { Movie } from './types.ts'
 
 const GRID = 'grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4'
 
-export default function MovieGrid({ movies }) {
+export default function MovieGrid({ movies }: { movies: Movie[] }) {
   return (
     <ul className={GRID}>
       {movies.map((movie) => (
@@ -14,7 +15,7 @@ export default function MovieGrid({ movies }) {
   )
 }
 
-export function MovieGridSkeleton({ count = 4 }) {
+export function MovieGridSkeleton({ count = 4 }: { count?: number }) {
   return (
     <div className={GRID} role="status" aria-label="Đang tải phim">
       {Array.from({ length: count }, (_, index) => (

@@ -1,15 +1,23 @@
 import StatusBadge from '../../components/StatusBadge.tsx'
+import type { Tone } from '../../components/StatusBadge.tsx'
 import { TableCell, TableRow, TableRowAction } from '../../components/ui/table.tsx'
 import { SALE_STATUSES } from './productAdminApi.ts'
+import type { Product, Stock } from './types.ts'
 
-function stockStatus(stock) {
+function stockStatus(stock?: Stock): [Tone, string] {
   if (!stock) return ['muted', 'Chưa nhập kho']
   if (!stock.active) return ['destructive', SALE_STATUSES.false]
   if (stock.stockQuantity === 0) return ['destructive', 'Hết hàng']
   return ['success', SALE_STATUSES.true]
 }
 
-export default function StockRow({ product, stock, onEdit }) {
+interface StockRowProps {
+  product: Product
+  stock?: Stock
+  onEdit: () => void
+}
+
+export default function StockRow({ product, stock, onEdit }: StockRowProps) {
   const [tone, status] = stockStatus(stock)
 
   return (

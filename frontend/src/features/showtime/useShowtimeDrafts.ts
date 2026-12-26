@@ -1,12 +1,28 @@
 import { useForm, useWatch } from 'react-hook-form'
 import { formatTime } from '../../lib/date.ts'
+import type { Movie } from '../movie/types.ts'
 import { findFreeStart, openingOf, toDrafts } from './showtimeSlots.ts'
+import type { Showtime } from './types.ts'
 
-export function useShowtimeDrafts({ date, movies, showtimes }) {
-  const form = useForm({ defaultValues: { movieId: '', roomId: '', times: '' } })
-  const values = useWatch({ control: form.control })
+export interface DraftValues {
+  movieId: string
+  roomId: string
+  times: string
+}
 
-  const roomDay = (current) => ({
+interface DraftContext {
+  date: string
+  movies: Movie[]
+  showtimes: Showtime[]
+}
+
+export type ShowtimeDrafts = ReturnType<typeof useShowtimeDrafts>
+
+export function useShowtimeDrafts({ date, movies, showtimes }: DraftContext) {
+  const form = useForm<DraftValues>({ defaultValues: { movieId: '', roomId: '', times: '' } })
+  const values = useWatch({ control: form.control }) as DraftValues
+
+  const roomDay = <T extends Pick<DraftValues, 'movieId' | 'roomId'>>(current: T) => ({
     ...current,
     date,
     duration: (movies.find(({ id }) => id === current.movieId)?.durationMinutes ?? 0) * 60_000,
@@ -14,12 +30,12 @@ export function useShowtimeDrafts({ date, movies, showtimes }) {
       .filter(({ roomId }) => roomId === current.roomId)
       .map(({ startsAt, endsAt }) => ({ startsAt: Date.parse(startsAt), endsAt: Date.parse(endsAt) })),
   })
-  const draftsOf = (current) => toDrafts(roomDay(current))
+  const draftsOf = (current: DraftValues) => toDrafts(roomDay(current))
 
   const day = roomDay(values)
   const typed = toDrafts(day)
-  const drafts = typed.filter(({ startsAt }) => startsAt)
-  const valid = typed.filter(({ problem }) => !problem)
+  const drafts = typed.filter((draft) => draft.startsAt !== undefined)
+  const valid = drafts.filter(({ problem }) => !problem)
   const lastEnd = day.duration > 0 && drafts.length > 0 ? Math.max(...drafts.map(({ endsAt }) => endsAt)) : null
   // undefined: thiếu phim hoặc phòng; null: hết chỗ
   const nextStart =
@@ -28,11 +44,12 @@ export function useShowtimeDrafts({ date, movies, showtimes }) {
       : undefined
 
   function addNextStart() {
+    if (!nextStart) return
     const times = [...valid.map(({ text }) => text), formatTime(nextStart)].join(', ')
     form.setValue('times', times, { shouldValidate: true })
   }
 
-  function pickSlot(roomId, from = openingOf(date)) {
+  function pickSlot(roomId: string, from = openingOf(date)) {
     const movieId = form.getValues('movieId')
     const start = findFreeStart({ ...roomDay({ movieId, roomId }), from })
     form.clearErrors()

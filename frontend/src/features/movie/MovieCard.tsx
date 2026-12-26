@@ -5,11 +5,12 @@ import AgeBadge from './AgeBadge.tsx'
 import { categoryNames } from './categoryNames.ts'
 import { UPCOMING } from './movieApi.ts'
 import MoviePoster from './MoviePoster.tsx'
+import type { Movie } from './types.ts'
 import { usePosterTransition } from './usePosterTransition.ts'
 
 const MAX_CATEGORIES = 2
 
-export default function MovieCard({ movie }) {
+export default function MovieCard({ movie }: { movie: Movie }) {
   const posterStyle = usePosterTransition(movie.id)
   return (
     <Link to={`/movies/${movie.id}`} className="group block" viewTransition>

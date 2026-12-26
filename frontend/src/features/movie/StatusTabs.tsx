@@ -1,6 +1,6 @@
 import { STATUS_LABELS } from './movieApi.ts'
 
-export default function StatusTabs({ status, onChange }) {
+export default function StatusTabs({ status, onChange }: { status: string; onChange: (status: string) => void }) {
   return (
     <div className="flex flex-wrap gap-x-6 sm:gap-x-10" role="group" aria-label="Trạng thái chiếu">
       {Object.entries(STATUS_LABELS).map(([value, label]) => (

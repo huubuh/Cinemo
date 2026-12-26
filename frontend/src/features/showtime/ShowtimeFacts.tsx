@@ -1,9 +1,18 @@
 import { formatDayMonth, formatTime, formatWeekday, toIsoDate } from '../../lib/date.ts'
+import type { Cinema } from '../cinema/types.ts'
 import AgeBadge from '../movie/AgeBadge.tsx'
+import type { Movie } from '../movie/types.ts'
 import { roomLabel } from './showtimeApi.ts'
+import type { Showtime } from './types.ts'
 import { SHOWTIME_TRANSITION } from './useShowtimeTransition.ts'
 
-export default function ShowtimeFacts({ showtime, movie, cinema }) {
+interface ShowtimeFactsProps {
+  showtime: Showtime
+  movie?: Movie
+  cinema?: Cinema
+}
+
+export default function ShowtimeFacts({ showtime, movie, cinema }: ShowtimeFactsProps) {
   const date = toIsoDate(showtime.startsAt)
   return (
     <div className="flex flex-wrap items-center gap-x-8 gap-y-4 xl:flex-col xl:items-start xl:gap-y-6">

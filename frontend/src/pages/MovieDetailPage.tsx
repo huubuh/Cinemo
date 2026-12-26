@@ -9,7 +9,7 @@ import { SCHEDULE_ID } from '../features/showtime/schedulePath.ts'
 import { isNotFound } from '../lib/apiClient.ts'
 
 export default function MovieDetailPage() {
-  const { id } = useParams()
+  const { id = '' } = useParams()
   const query = useQuery(movieQuery(id))
   const { data: movie, isPending, isLoadingError, error } = query
   const notFound = isNotFound(error)

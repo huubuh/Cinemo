@@ -26,7 +26,7 @@ export default function BookingsPage() {
           </Button>
         </div>
       )}
-      {data?.content.length > 0 && (
+      {data && data.content.length > 0 && (
         <>
           <ul>
             {data.content.map((booking) => (

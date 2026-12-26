@@ -7,8 +7,9 @@ import { formatDuration } from '../../lib/format.ts'
 import { categoryNames } from './categoryNames.ts'
 import { ADMIN_STATUS_LABELS, toggleMovie } from './movieAdminApi.ts'
 import MoviePoster from './MoviePoster.tsx'
+import type { Movie } from './types.ts'
 
-export default function AdminMovieRow({ movie }) {
+export default function AdminMovieRow({ movie }: { movie: Movie }) {
   const { mutate, isPending } = useMutation({
     mutationFn: toggleMovie,
     onSuccess: (saved) => {

@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-rou
 
 const SHOWTIMES = '/admin/showtimes'
 
-const LINKS = [
+const LINKS: [to: string, label: string][] = [
   ['/admin/movies', 'Phim'],
   ['/admin/categories', 'Thể loại'],
   ['/admin/cinemas', 'Rạp'],

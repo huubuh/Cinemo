@@ -7,14 +7,15 @@ import { register } from '../features/auth/authApi.ts'
 import AuthPage from '../features/auth/AuthPage.tsx'
 import GoogleSignIn from '../features/auth/GoogleSignIn.tsx'
 import { emailRules, fullNameRules, newPasswordRules, PASSWORD_HINT } from '../features/auth/rules.ts'
+import type { AuthState } from '../features/auth/types.ts'
 
 export default function RegisterPage() {
-  const { state } = useLocation()
+  const state: AuthState | null = useLocation().state
   const navigate = useNavigate()
   const form = useForm({ defaultValues: { fullName: state?.fullName ?? '', email: state?.email ?? '', password: '' } })
   const { errors } = form.formState
 
-  async function handleRegister(values) {
+  async function handleRegister(values: Parameters<typeof register>[0]) {
     await register(values)
     navigate('/verify-email', {
       state: { ...state, fullName: values.fullName, email: values.email, sentAt: Date.now() },

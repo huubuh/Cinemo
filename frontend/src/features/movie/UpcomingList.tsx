@@ -3,9 +3,10 @@ import { formatDayMonth } from '../../lib/date.ts'
 import { formatDuration } from '../../lib/format.ts'
 import { categoryNames } from './categoryNames.ts'
 import MoviePoster from './MoviePoster.tsx'
+import type { Movie } from './types.ts'
 import { usePosterTransition } from './usePosterTransition.ts'
 
-export default function UpcomingList({ movies }) {
+export default function UpcomingList({ movies }: { movies: Movie[] }) {
   return (
     <ul className="border-t border-border">
       {movies.map((movie) => (
@@ -17,7 +18,7 @@ export default function UpcomingList({ movies }) {
   )
 }
 
-function UpcomingMovie({ movie }) {
+function UpcomingMovie({ movie }: { movie: Movie }) {
   const posterStyle = usePosterTransition(movie.id)
   return (
     <Link

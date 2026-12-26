@@ -4,14 +4,15 @@ import { formatMoney } from '../../lib/format.ts'
 import MoviePoster from '../movie/MoviePoster.tsx'
 import { useShowtimeDetails } from '../showtime/useShowtimeDetails.ts'
 import { bookedSeats, isHeld } from './bookingApi.ts'
+import type { Booking } from './types.ts'
 
-const STATUS = {
+const STATUS: Partial<Record<Booking['status'], string>> = {
   CONFIRMED: 'Đã xác nhận',
   CANCELLED: 'Đã hủy',
   EXPIRED: 'Hết thời gian giữ',
 }
 
-export default function BookingCard({ booking }) {
+export default function BookingCard({ booking }: { booking: Booking }) {
   const { showtime, movie, cinema } = useShowtimeDetails(booking.showtimeId)
   const status = booking.status === 'PENDING' && !isHeld(booking) ? 'EXPIRED' : booking.status
   const ended = status === 'CONFIRMED' && showtime && Date.parse(showtime.endsAt) <= Date.now()
@@ -34,7 +35,7 @@ export default function BookingCard({ booking }) {
             {formatTime(showtime.startsAt)}, {formatInstantDate(showtime.startsAt)}
           </p>
         )}
-        {cinema && (
+        {showtime && cinema && (
           <p className="text-muted-foreground">
             {cinema.name}, {showtime.roomName}
           </p>

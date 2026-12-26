@@ -1,9 +1,19 @@
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '../../components/ui/button.tsx'
+import type { Params } from '../../lib/apiClient.ts'
 import { formatDayMonth, formatWeekday } from '../../lib/date.ts'
 import { nextShowDateQuery } from './showtimeApi.ts'
 
-export default function NoShowtimes({ params, cinemaIds, city, days, date, onPickDate }) {
+interface NoShowtimesProps {
+  params: Params
+  cinemaIds: string[]
+  city?: string
+  days: string[]
+  date: string
+  onPickDate: (date: string) => void
+}
+
+export default function NoShowtimes({ params, cinemaIds, city, days, date, onPickDate }: NoShowtimesProps) {
   const laterDays = days.filter((day) => day > date)
   const { data: nextDate } = useQuery(nextShowDateQuery(params, laterDays, cinemaIds))
   return (

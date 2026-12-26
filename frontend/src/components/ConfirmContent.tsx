@@ -1,3 +1,4 @@
+import type { MouseEventHandler } from 'react'
 import {
   AlertDialogAction,
   AlertDialogCancel,
@@ -7,7 +8,21 @@ import {
 } from './ui/alert-dialog.tsx'
 import { Button } from './ui/button.tsx'
 
-export default function ConfirmContent({ title, description, keepLabel = 'Giữ lại', label, onConfirm }) {
+interface ConfirmContentProps {
+  title: string
+  description?: string
+  keepLabel?: string
+  label: string
+  onConfirm: MouseEventHandler
+}
+
+export default function ConfirmContent({
+  title,
+  description,
+  keepLabel = 'Giữ lại',
+  label,
+  onConfirm,
+}: ConfirmContentProps) {
   return (
     <AlertDialogContent>
       <AlertDialogTitle>{title}</AlertDialogTitle>

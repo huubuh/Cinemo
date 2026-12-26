@@ -1,6 +1,23 @@
-import { useId } from 'react'
+import { type ReactNode, useId } from 'react'
 
-export default function Field({ label, error, hint, action, children }) {
+export interface FieldLabels {
+  label: string
+  error?: { message?: string }
+  hint?: string | null
+  action?: ReactNode
+}
+
+interface ControlProps {
+  id: string
+  'aria-invalid': boolean
+  'aria-describedby'?: string
+}
+
+interface FieldProps extends FieldLabels {
+  children: (control: ControlProps) => ReactNode
+}
+
+export default function Field({ label, error, hint, action, children }: FieldProps) {
   const id = useId()
   const note = error?.message ?? hint
   return (

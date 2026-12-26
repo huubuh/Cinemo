@@ -1,16 +1,24 @@
 import { useQuery } from '@tanstack/react-query'
 import { SearchIcon, XIcon } from 'lucide-react'
+import type { FormEvent } from 'react'
+import type { NavigateOptions } from 'react-router-dom'
 import FilterSelect from '../../components/FilterSelect.tsx'
 import { Button } from '../../components/ui/button.tsx'
 import { Input } from '../../components/ui/input.tsx'
 import { categoriesQuery } from './movieApi.ts'
 
-export default function MovieFilters({ q, categoryId, onChange }) {
+interface MovieFiltersProps {
+  q: string
+  categoryId: string
+  onChange: (changes: Record<string, string>, options?: NavigateOptions) => void
+}
+
+export default function MovieFilters({ q, categoryId, onChange }: MovieFiltersProps) {
   const { data: categories = [] } = useQuery(categoriesQuery)
 
-  function handleSearch(event) {
+  function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    onChange({ q: new FormData(event.currentTarget).get('q').trim() })
+    onChange({ q: String(new FormData(event.currentTarget).get('q')).trim() })
   }
 
   return (

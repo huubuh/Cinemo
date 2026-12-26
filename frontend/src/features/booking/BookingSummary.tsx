@@ -1,7 +1,8 @@
 import { formatMoney } from '../../lib/format.ts'
 import { bookedSeats } from './bookingApi.ts'
+import type { Booking } from './types.ts'
 
-export default function BookingSummary({ booking }) {
+export default function BookingSummary({ booking }: { booking: Booking }) {
   const facts = [
     ['Mã đơn', booking.code],
     // Vé đã ghi tên ghế

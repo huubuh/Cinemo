@@ -1,9 +1,16 @@
-import { useState } from 'react'
+import { type CSSProperties, useState } from 'react'
 
 const SHAPE = 'aspect-2/3 w-full rounded bg-muted'
 
-export default function MoviePoster({ title, url, loading = 'lazy', style }) {
-  const [failedUrl, setFailedUrl] = useState(null)
+interface MoviePosterProps {
+  title: string
+  url?: string | null
+  loading?: 'lazy' | 'eager'
+  style?: CSSProperties
+}
+
+export default function MoviePoster({ title, url, loading = 'lazy', style }: MoviePosterProps) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
 
   if (!url || failedUrl === url) {
     return (

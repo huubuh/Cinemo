@@ -4,12 +4,22 @@ import { queryClient } from './queryClient.ts'
 
 const STORAGE_KEY = 'cinemo-session'
 
-export const useSession = create(
+export interface Session {
+  accessToken: string
+  refreshToken: string
+}
+
+interface SessionState {
+  session: Session | null
+  setSession: (session: Session | null) => void
+}
+
+export const useSession = create<SessionState>()(
   persist((set) => ({ session: null, setSession: (session) => set({ session }) }), { name: STORAGE_KEY }),
 )
 
 // Chỉ để ẩn hiện, backend mới chặn
-export function isAdmin({ session }) {
+export function isAdmin({ session }: SessionState) {
   if (!session) return false
   const payload = session.accessToken.split('.')[1].replaceAll('-', '+').replaceAll('_', '/')
   return JSON.parse(atob(payload)).role === 'ADMIN'

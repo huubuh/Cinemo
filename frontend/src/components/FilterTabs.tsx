@@ -1,7 +1,14 @@
 import * as m from 'motion/react-m'
 import { useId } from 'react'
 
-export default function FilterTabs({ label, tabs, value, onChange }) {
+interface FilterTabsProps {
+  label: string
+  tabs: [value: string, text: string][]
+  value: string
+  onChange: (value: string) => void
+}
+
+export default function FilterTabs({ label, tabs, value, onChange }: FilterTabsProps) {
   const highlightId = useId()
   return (
     <m.div

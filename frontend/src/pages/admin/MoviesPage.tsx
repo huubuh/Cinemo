@@ -9,11 +9,11 @@ import MovieFilters from '../../features/movie/MovieFilters.tsx'
 import { useListParams } from '../../lib/useListParams.ts'
 import AdminPage from './AdminPage.tsx'
 
-const TABS = [['', 'Tất cả'], ...Object.entries(ADMIN_STATUS_LABELS)]
+const TABS: [value: string, text: string][] = [['', 'Tất cả'], ...Object.entries(ADMIN_STATUS_LABELS)]
 
 export default function MoviesPage() {
   const { searchParams, page, setPage, updateParams } = useListParams()
-  const requested = searchParams.get('status')
+  const requested = searchParams.get('status') ?? ''
   const status = requested in ADMIN_STATUS_LABELS ? requested : ''
   const q = searchParams.get('q') ?? ''
   const categoryId = searchParams.get('category') ?? ''

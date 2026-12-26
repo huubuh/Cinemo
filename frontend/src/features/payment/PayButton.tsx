@@ -3,7 +3,7 @@ import { Button } from '../../components/ui/button.tsx'
 import { bookingQuery } from '../booking/bookingApi.ts'
 import { createVnpayUrl } from './paymentApi.ts'
 
-export default function PayButton({ bookingId, returnError }) {
+export default function PayButton({ bookingId, returnError }: { bookingId: string; returnError?: string }) {
   const queryClient = useQueryClient()
   const pay = useMutation({
     mutationFn: () => createVnpayUrl(bookingId),

@@ -20,25 +20,29 @@ import {
   paintRow,
   toSeats,
 } from './seatLayout.ts'
+import type { RoomCell, Tool } from './seatLayout.ts'
+import type { RoomLayout } from './types.ts'
 
-const TOOLS = [...SEAT_OPTIONS, { value: MAINTENANCE, label: 'Bảo trì' }, { value: AISLE, label: 'Lối đi' }]
+const TOOLS: { value: Tool; label: string }[] = [...SEAT_OPTIONS, { value: MAINTENANCE, label: 'Bảo trì' }, { value: AISLE, label: 'Lối đi' }]
 
-export default function SeatLayoutEditor({ layout, onSaved }) {
+export default function SeatLayoutEditor({ layout, onSaved }: { layout: RoomLayout; onSaved: () => void }) {
   const initial = layout.totalRows === 0 ? NEW_LAYOUT : layout
   const [totalRows, setTotalRows] = useState(initial.totalRows)
   const [totalColumns, setTotalColumns] = useState(initial.totalColumns)
   const [savedSeats] = useState(() => toSeats(initial.seats))
   const [seats, setSeats] = useState(savedSeats)
-  const [tool, setTool] = useState('STANDARD')
+  const [tool, setTool] = useState<Tool>('STANDARD')
   const cells = cellsInRoom(seats, totalRows, totalColumns)
-  const placed = cells.filter(({ seat }) => seat)
+  const placed = cells.flatMap(({ rowIndex, columnIndex, seat }) =>
+    seat ? [{ rowIndex, columnIndex, type: seat.type, status: seat.status }] : [],
+  )
   const { mutate, isPending, error } = useMutation({
     mutationFn: () =>
       saveLayout(layout.roomId, {
         totalRows,
         totalColumns,
         version: layout.version,
-        seats: placed.map(({ rowIndex, columnIndex, seat: { type, status } }) => ({ rowIndex, columnIndex, type, status })),
+        seats: placed,
       }),
     onSuccess: onSaved,
   })
@@ -92,7 +96,14 @@ export default function SeatLayoutEditor({ layout, onSaved }) {
   )
 }
 
-function SizeInput({ label, max, value, onChange }) {
+interface SizeInputProps {
+  label: string
+  max: number
+  value: number
+  onChange: (value: number) => void
+}
+
+function SizeInput({ label, max, value, onChange }: SizeInputProps) {
   return (
     <FormField
       label={label}
@@ -103,7 +114,7 @@ function SizeInput({ label, max, value, onChange }) {
       defaultValue={value}
       onChange={({ target }) => target.value && target.validity.valid && onChange(target.valueAsNumber)}
       onBlur={(event) => {
-        event.target.value = value
+        event.target.value = String(value)
       }}
     />
   )
@@ -111,7 +122,7 @@ function SizeInput({ label, max, value, onChange }) {
 
 const EMPTY_CELL = 'size-(--seat) rounded border border-dashed border-input'
 
-function Swatch({ tool }) {
+function Swatch({ tool }: { tool: Tool }) {
   if (tool === AISLE) return <span className={EMPTY_CELL} />
   if (tool !== MAINTENANCE) return <span className={seatClass({ type: tool })} />
   return (
@@ -121,9 +132,17 @@ function Swatch({ tool }) {
   )
 }
 
-function SeatGrid({ totalRows, totalColumns, cells, onPaint, onPaintRow }) {
+interface SeatGridProps {
+  totalRows: number
+  totalColumns: number
+  cells: RoomCell[]
+  onPaint: (row: number, column: number) => void
+  onPaintRow: (row: number) => void
+}
+
+function SeatGrid({ totalRows, totalColumns, cells, onPaint, onPaintRow }: SeatGridProps) {
   const [focused, setFocused] = useState(0)
-  const rowLabels = new Map(cells.filter(({ seat }) => seat).map(({ rowIndex, seat }) => [rowIndex, seat.rowLabel]))
+  const rowLabels = new Map(cells.map(({ rowIndex, seat }) => [rowIndex, seat?.rowLabel]))
   const tabStop = cells.find(({ cell }) => cell === focused) ?? cells[0]
 
   return (
@@ -133,7 +152,9 @@ function SeatGrid({ totalRows, totalColumns, cells, onPaint, onPaintRow }) {
       left="32px"
       className="select-none"
       // Nút tô cả hàng nằm cùng lưới
-      onKeyDown={(event) => event.target.dataset.cell && moveFocus(event, cells, tabStop, 'cell')}
+      onKeyDown={(event) => {
+        if ((event.target as HTMLElement).dataset.cell) moveFocus(event, cells, tabStop, 'cell')
+      }}
     >
       {Array.from({ length: totalRows }, (_, row) => (
         <button
@@ -173,7 +194,7 @@ function SeatGrid({ totalRows, totalColumns, cells, onPaint, onPaintRow }) {
   )
 }
 
-function cellLabel(row, column, seat) {
+function cellLabel(row: number, column: number, seat: RoomCell['seat']) {
   if (!seat) return `Ô trống hàng ${row + 1}, cột ${column + 1}`
   const parts = [`Ghế ${seat.rowLabel}${seat.seatNumber}`, SEAT_TYPES[seat.type].label]
   if (seat.status !== 'AVAILABLE') parts.push('đang bảo trì')

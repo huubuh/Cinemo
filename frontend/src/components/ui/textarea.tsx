@@ -1,7 +1,8 @@
 import { cn } from 'cn'
+import type { ComponentProps } from 'react'
 
 // shadcn/ui, đã chỉnh
-function Textarea({ className, ...props }) {
+function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
   return (
     <textarea
       data-slot="textarea"

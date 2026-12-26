@@ -1,6 +1,6 @@
 import { useEffect, useReducer } from 'react'
 
-export function useSecondsLeft(until) {
+export function useSecondsLeft(until: number) {
   const [, tick] = useReducer((count) => count + 1, 0)
   useEffect(() => {
     if (!(until > Date.now())) return

@@ -5,16 +5,26 @@ import FormField from '../../components/FormField.tsx'
 import FormSelect from '../../components/FormSelect.tsx'
 import { Button } from '../../components/ui/button.tsx'
 import { formatTime } from '../../lib/date.ts'
+import type { Room } from '../cinema/types.ts'
+import type { Movie } from '../movie/types.ts'
 import { createShowtimes } from './showtimeAdminApi.ts'
 import { roomLabel } from './showtimeApi.ts'
+import type { ShowtimeDrafts } from './useShowtimeDrafts.ts'
 
-export default function ShowtimeForm({ drafting, movies, rooms, onClose }) {
+interface ShowtimeFormProps {
+  drafting: ShowtimeDrafts
+  movies: Movie[]
+  rooms: Room[]
+  onClose: () => void
+}
+
+export default function ShowtimeForm({ drafting, movies, rooms, onClose }: ShowtimeFormProps) {
   const { form, drafts, draftsOf, lastEnd, nextStart, addNextStart } = drafting
   const { control, register } = form
   const { errors } = form.formState
-  const clash = drafts.find(({ problem }) => problem)
+  const clash = drafts.find(({ problem }) => problem)?.problem
   const isFull = nextStart === null && drafts.length === 0
-  const endHint = lastEnd && `Kết thúc lúc ${formatTime(lastEnd)}`
+  const endHint = lastEnd ? `Kết thúc lúc ${formatTime(lastEnd)}` : undefined
 
   async function handleSave() {
     const results = await createShowtimes(
@@ -24,7 +34,7 @@ export default function ShowtimeForm({ drafting, movies, rooms, onClose }) {
     if (failed.length < drafts.length) toast.success(`Đã thêm ${drafts.length - failed.length} suất chiếu`)
     if (failed.length === 0) return form.reset({ ...form.getValues(), times: '' }, { keepDefaultValues: true })
     form.setValue('times', failed.map(({ text }) => text).join(', '))
-    throw results.find(({ status }) => status === 'rejected').reason
+    throw results.find((result) => result.status === 'rejected')?.reason
   }
 
   return (
@@ -61,7 +71,7 @@ export default function ShowtimeForm({ drafting, movies, rooms, onClose }) {
         />
         <FormField
           label="Giờ bắt đầu"
-          error={!isFull && (errors.times ?? (clash && { message: clash.problem }))}
+          error={isFull ? undefined : (errors.times ?? (clash ? { message: clash } : undefined))}
           hint={isFull ? 'Phòng không còn giờ trống đủ cho phim này' : endHint}
           className="pr-28"
           placeholder="19:30, 22:00"
@@ -69,7 +79,7 @@ export default function ShowtimeForm({ drafting, movies, rooms, onClose }) {
           {...register('times', {
             validate: (_, values) => {
               const list = draftsOf(values)
-              return list.length > 0 ? list.find(({ problem }) => problem)?.problem : 'Nhập giờ bắt đầu'
+              return list.length > 0 ? (list.find(({ problem }) => problem)?.problem ?? true) : 'Nhập giờ bắt đầu'
             },
           })}
         >

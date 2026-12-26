@@ -5,13 +5,14 @@ import FormField from '../components/FormField.tsx'
 import { forgotPassword } from '../features/auth/authApi.ts'
 import AuthPage from '../features/auth/AuthPage.tsx'
 import { emailRules } from '../features/auth/rules.ts'
+import type { AuthState } from '../features/auth/types.ts'
 
 export default function ForgotPasswordPage() {
-  const { state } = useLocation()
+  const state: AuthState | null = useLocation().state
   const navigate = useNavigate()
   const form = useForm({ defaultValues: { email: state?.email ?? '' } })
 
-  async function handleSend({ email }) {
+  async function handleSend({ email }: { email: string }) {
     await forgotPassword(email)
     navigate('/reset-password', { state: { ...state, email, sentAt: Date.now() } })
   }

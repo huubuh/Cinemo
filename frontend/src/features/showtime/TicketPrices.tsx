@@ -9,9 +9,12 @@ import { formatMoney } from '../../lib/format.ts'
 import { SCREEN_TYPES, SEAT_TYPES } from '../cinema/roomTypes.ts'
 import TicketPriceForm from './TicketPriceForm.tsx'
 import { deleteTicketPrice, ticketPricesQuery, WEEKDAYS } from './ticketPriceApi.ts'
+import type { TicketPrice } from './types.ts'
 
-export default function TicketPrices({ cinemaId }) {
-  const [editing, setEditing] = useState(null)
+type EditingPrice = Partial<TicketPrice> & Pick<TicketPrice, 'cinemaId'>
+
+export default function TicketPrices({ cinemaId }: { cinemaId: string }) {
+  const [editing, setEditing] = useState<EditingPrice | null>(null)
   const query = useQuery(ticketPricesQuery(cinemaId))
 
   return (
@@ -43,7 +46,13 @@ export default function TicketPrices({ cinemaId }) {
   )
 }
 
-function PriceGroup({ label, prices, onEdit }) {
+interface PriceGroupProps {
+  label: string
+  prices: TicketPrice[]
+  onEdit: (price: TicketPrice) => void
+}
+
+function PriceGroup({ label, prices, onEdit }: PriceGroupProps) {
   if (prices.length === 0) return null
   const sorted = Object.keys(SEAT_TYPES).flatMap((type) => prices.filter((price) => price.seatType === type))
   return (
@@ -55,7 +64,7 @@ function PriceGroup({ label, prices, onEdit }) {
             <div className="items-center gap-x-4 sm:grid sm:grid-cols-[120px_minmax(0,1fr)_120px]">
               <p>{SEAT_TYPES[price.seatType].label}</p>
               <p className="text-sm text-muted-foreground tabular-nums sm:order-last sm:col-span-full lg:order-none lg:col-span-1">
-                {formatDateRange(price.validFrom, price.validTo)}, {WEEKDAYS[price.dayOfWeek] ?? 'mọi ngày'}
+                {formatDateRange(price.validFrom, price.validTo)}, {price.dayOfWeek ? WEEKDAYS[price.dayOfWeek] : 'mọi ngày'}
               </p>
               <p className="font-semibold tabular-nums sm:text-right">{formatMoney(price.price)}</p>
             </div>

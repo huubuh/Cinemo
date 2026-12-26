@@ -8,18 +8,20 @@ import AuthPage from '../features/auth/AuthPage.tsx'
 import ForgotPasswordLink from '../features/auth/ForgotPasswordLink.tsx'
 import GoogleSignIn from '../features/auth/GoogleSignIn.tsx'
 import { emailRules } from '../features/auth/rules.ts'
+import type { AuthState } from '../features/auth/types.ts'
+import { ApiError } from '../lib/apiClient.ts'
 
 export default function LoginPage() {
-  const { state } = useLocation()
+  const state: AuthState | null = useLocation().state
   const navigate = useNavigate()
   const form = useForm({ defaultValues: { email: state?.email ?? '', password: '' } })
   const { errors } = form.formState
 
-  async function handleLogin(values) {
+  async function handleLogin(values: { email: string; password: string }) {
     try {
       await login(values)
     } catch (error) {
-      if (error.code !== EMAIL_NOT_VERIFIED) throw error
+      if (!(error instanceof ApiError) || error.code !== EMAIL_NOT_VERIFIED) throw error
       await ensureVerificationSent(values.email)
       navigate('/verify-email', { state: { ...state, email: values.email, sentAt: Date.now() } })
     }

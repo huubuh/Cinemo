@@ -1,12 +1,22 @@
 import { cn } from 'cn'
 import { formatInstantDate, formatTimeRange } from '../../lib/date.ts'
+import type { Cinema } from '../cinema/types.ts'
 import AgeBadge from '../movie/AgeBadge.tsx'
 import MoviePoster from '../movie/MoviePoster.tsx'
+import type { Movie } from '../movie/types.ts'
 import { POSTER_TRANSITION } from '../movie/usePosterTransition.ts'
 import { roomLabel } from './showtimeApi.ts'
+import type { Showtime } from './types.ts'
 import { SHOWTIME_TRANSITION } from './useShowtimeTransition.ts'
 
-export default function ShowtimeInfo({ showtime, movie, cinema, compact = false }) {
+interface ShowtimeInfoProps {
+  showtime: Showtime
+  movie?: Movie
+  cinema?: Cinema
+  compact?: boolean
+}
+
+export default function ShowtimeInfo({ showtime, movie, cinema, compact = false }: ShowtimeInfoProps) {
   return (
     <div
       className={cn(
@@ -43,6 +53,6 @@ export default function ShowtimeInfo({ showtime, movie, cinema, compact = false 
   )
 }
 
-export function ShowtimeInfoSkeleton({ compact = false }) {
+export function ShowtimeInfoSkeleton({ compact = false }: { compact?: boolean }) {
   return <div className={cn('h-42 rounded bg-muted', compact && 'max-sm:h-27')} role="status" aria-label="Đang tải suất chiếu" />
 }

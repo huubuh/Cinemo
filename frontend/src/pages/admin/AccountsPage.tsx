@@ -11,17 +11,18 @@ import { accountsQuery, ROLES } from '../../features/auth/accountAdminApi.ts'
 import AccountRow from '../../features/auth/AccountRow.tsx'
 import StaffCinemaForm from '../../features/auth/StaffCinemaForm.tsx'
 import StaffForm from '../../features/auth/StaffForm.tsx'
+import type { Account } from '../../features/auth/types.ts'
 import { adminCinemasQuery } from '../../features/cinema/cinemaAdminApi.ts'
 import { useListParams } from '../../lib/useListParams.ts'
 import AdminPage from './AdminPage.tsx'
 
-const TABS = [['', 'Tất cả'], ...Object.entries(ROLES)]
+const TABS: [value: string, text: string][] = [['', 'Tất cả'], ...Object.entries(ROLES)]
 
 export default function AccountsPage() {
   const [creating, setCreating] = useState(false)
-  const [moving, setMoving] = useState(null)
+  const [moving, setMoving] = useState<Account | null>(null)
   const { searchParams, page, setPage, updateParams } = useListParams()
-  const requested = searchParams.get('role')
+  const requested = searchParams.get('role') ?? ''
   const role = requested in ROLES ? requested : ''
   const q = searchParams.get('q') ?? ''
   const query = useQuery(accountsQuery({ role, q, page }))

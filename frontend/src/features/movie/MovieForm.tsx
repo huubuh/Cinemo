@@ -8,15 +8,16 @@ import { AGE_RATINGS } from './AgeBadge.tsx'
 import { saveMovie } from './movieAdminApi.ts'
 import { categoriesQuery } from './movieApi.ts'
 import PosterField from './PosterField.tsx'
+import type { Movie, MovieValues } from './types.ts'
 
 const AGE_OPTIONS = Object.entries(AGE_RATINGS).map(([value, description]) => ({
   value,
   label: `${value} – ${description}`,
 }))
 
-export default function MovieForm({ movie = {}, onSaved }) {
+export default function MovieForm({ movie = {}, onSaved }: { movie?: Partial<Movie>; onSaved: () => void }) {
   const { data: categories = [] } = useQuery(categoriesQuery)
-  const form = useForm({
+  const form = useForm<MovieValues>({
     defaultValues: {
       title: movie.title ?? '',
       description: movie.description ?? '',
@@ -36,7 +37,7 @@ export default function MovieForm({ movie = {}, onSaved }) {
   const { control, register } = form
   const { errors, isDirty, isSubmitting } = form.formState
 
-  async function handleSave(values) {
+  async function handleSave(values: MovieValues) {
     await saveMovie(movie.id, values)
     onSaved()
   }

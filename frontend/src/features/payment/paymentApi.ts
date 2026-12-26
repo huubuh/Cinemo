@@ -1,9 +1,15 @@
 import { apiPost } from '../../lib/apiClient.ts'
 
-export const createVnpayUrl = (bookingId) => apiPost('/payments/vnpay', { bookingId }, { auth: true })
+export const createVnpayUrl = (bookingId: string) =>
+  apiPost<{ paymentUrl: string }>('/payments/vnpay', { bookingId }, { auth: true })
 
 // Chỉ để hiển thị, IPN mới chốt đơn
-export function readVnpayResult(searchParams) {
+export interface PaymentResult {
+  paid?: boolean
+  error?: string
+}
+
+export function readVnpayResult(searchParams: URLSearchParams): PaymentResult {
   const code = searchParams.get('vnp_ResponseCode')
   if (!code) return {}
   if (code === '00') return { paid: true }

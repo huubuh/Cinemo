@@ -9,6 +9,7 @@ import BookingHeader from '../features/booking/BookingHeader.tsx'
 import BookingSteps from '../features/booking/BookingSteps.tsx'
 import SeatCart from '../features/booking/SeatCart.tsx'
 import SeatMap from '../features/booking/SeatMap.tsx'
+import type { BookableSeat } from '../features/booking/types.ts'
 import { seatLabels, useSeatSelection } from '../features/booking/useSeatSelection.ts'
 import MoviePoster from '../features/movie/MoviePoster.tsx'
 import { POSTER_TRANSITION } from '../features/movie/usePosterTransition.ts'
@@ -19,14 +20,14 @@ import { useShowtimeDetails } from '../features/showtime/useShowtimeDetails.ts'
 import { isNotFound } from '../lib/apiClient.ts'
 import { useSession } from '../lib/session.ts'
 
-function closedReason(started, seats) {
+function closedReason(started: boolean, seats: BookableSeat[]) {
   if (started) return 'Suất chiếu này đã bắt đầu'
   if (seats.length === 0 || seats.some((seat) => seat.available)) return null
   return seats.every((seat) => seat.price === null) ? 'Suất này chưa mở bán' : 'Suất này đã hết ghế'
 }
 
 export default function SeatSelectionPage() {
-  const { id } = useParams()
+  const { id = '' } = useParams()
   const { pathname, search } = useLocation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -47,7 +48,7 @@ export default function SeatSelectionPage() {
 
   const notFound = isNotFound(query.error)
   const failed = [query, seatMap].find((other) => other.isLoadingError)
-  const started = showtime && Date.parse(showtime.startsAt) <= Date.now()
+  const started = showtime !== undefined && Date.parse(showtime.startsAt) <= Date.now()
   const unavailable = closedReason(started, seats)
   const error = lost.length > 0 ? `Ghế ${seatLabels(lost)} không còn trống` : hold.error?.message
 
@@ -86,7 +87,7 @@ export default function SeatSelectionPage() {
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                {unavailable ? (
+                {showtime && unavailable ? (
                   <div className="flex flex-col items-start gap-6" role="alert">
                     <p className="text-xl">{unavailable}</p>
                     <Button asChild>

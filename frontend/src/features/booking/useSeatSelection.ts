@@ -3,18 +3,19 @@ import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useSession } from '../../lib/session.ts'
 import { bookingsQuery, isHeld, MAX_SEATS } from './bookingApi.ts'
+import type { BookableSeat, ShowtimeSeatMap } from './types.ts'
 
 const PARAM = 'seats'
 
 // Lưu trên URL để còn sau đăng nhập
-export function useSeatSelection(showtimeId, seatMap) {
+export function useSeatSelection(showtimeId: string, seatMap?: ShowtimeSeatMap) {
   const signedIn = useSession((state) => Boolean(state.session))
   const { data: bookings } = useQuery({ ...bookingsQuery(), enabled: signedIn })
   const [searchParams, setSearchParams] = useSearchParams()
 
   const heldBooking = bookings?.content.find((booking) => booking.showtimeId === showtimeId && isHeld(booking))
   const ownSeats = new Set(heldBooking?.seats.map((seat) => seat.seatId))
-  const seats = (seatMap?.seats ?? []).map((seat) => ({
+  const seats: BookableSeat[] = (seatMap?.seats ?? []).map((seat) => ({
     ...seat,
     label: `${seat.rowLabel}${seat.seatNumber}`,
     available: seat.price !== null && (seat.status === 'AVAILABLE' || ownSeats.has(seat.seatId)),
@@ -25,7 +26,7 @@ export function useSeatSelection(showtimeId, seatMap) {
   const selected = requested.filter((seat) => seat.available).slice(0, MAX_SEATS)
   const lost = requested.filter((seat) => !seat.available)
 
-  function toggle(seat) {
+  function toggle(seat: BookableSeat) {
     const next = selected.includes(seat) ? selected.filter((other) => other !== seat) : [...selected, seat]
     if (next.length > MAX_SEATS) {
       toast.error(`Mỗi đơn đặt tối đa ${MAX_SEATS} ghế`, { id: 'max-seats' })
@@ -44,4 +45,5 @@ export function useSeatSelection(showtimeId, seatMap) {
   return { seats, selected, lost, heldBooking, toggle }
 }
 
-export const seatLabels = (seats, separator = ', ') => seats.map((seat) => seat.label).join(separator)
+export const seatLabels = (seats: BookableSeat[], separator = ', ') =>
+  seats.map((seat) => seat.label).join(separator)

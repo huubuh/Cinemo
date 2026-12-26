@@ -1,12 +1,13 @@
 import { useMutation } from '@tanstack/react-query'
-import { useRef } from 'react'
-import { useController, useWatch } from 'react-hook-form'
+import { type ChangeEvent, useRef } from 'react'
+import { type Control, useController, useWatch } from 'react-hook-form'
 import { Button } from '../../components/ui/button.tsx'
 import { uploadPoster } from './movieAdminApi.ts'
 import MoviePoster from './MoviePoster.tsx'
+import type { MovieValues } from './types.ts'
 
-export default function PosterField({ control }) {
-  const inputRef = useRef(null)
+export default function PosterField({ control }: { control: Control<MovieValues> }) {
+  const inputRef = useRef<HTMLInputElement>(null)
   const title = useWatch({ control, name: 'title' })
   const upload = useMutation({ mutationFn: uploadPoster })
   const { field, fieldState } = useController({
@@ -16,8 +17,8 @@ export default function PosterField({ control }) {
   })
   const error = upload.error ?? fieldState.error
 
-  function handleFile(event) {
-    const [file] = event.target.files
+  function handleFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
     event.target.value = ''
     if (file) upload.mutate(file, { onSuccess: field.onChange })
   }
@@ -37,7 +38,7 @@ export default function PosterField({ control }) {
         type="button"
         variant="outline"
         disabled={upload.isPending}
-        onClick={() => inputRef.current.click()}
+        onClick={() => inputRef.current?.click()}
       >
         {upload.isPending ? 'Đang tải ảnh…' : field.value ? 'Đổi ảnh' : 'Tải ảnh lên'}
       </Button>

@@ -1,5 +1,6 @@
 import { cn } from 'cn'
 import { AlertDialog as AlertDialogPrimitive } from 'radix-ui'
+import type { ComponentProps } from 'react'
 
 // shadcn/ui, đã chỉnh
 const AlertDialog = AlertDialogPrimitive.Root
@@ -7,7 +8,7 @@ const AlertDialogTrigger = AlertDialogPrimitive.Trigger
 const AlertDialogAction = AlertDialogPrimitive.Action
 const AlertDialogCancel = AlertDialogPrimitive.Cancel
 
-function AlertDialogContent({ className, ...props }) {
+function AlertDialogContent({ className, ...props }: ComponentProps<typeof AlertDialogPrimitive.Content>) {
   return (
     <AlertDialogPrimitive.Portal>
       <AlertDialogPrimitive.Overlay className="fixed inset-0 z-50 animate-fade bg-background/80" />
@@ -23,11 +24,11 @@ function AlertDialogContent({ className, ...props }) {
   )
 }
 
-function AlertDialogTitle({ className, ...props }) {
+function AlertDialogTitle({ className, ...props }: ComponentProps<typeof AlertDialogPrimitive.Title>) {
   return <AlertDialogPrimitive.Title className={cn('font-sans text-xl font-semibold', className)} {...props} />
 }
 
-function AlertDialogDescription({ className, ...props }) {
+function AlertDialogDescription({ className, ...props }: ComponentProps<typeof AlertDialogPrimitive.Description>) {
   return <AlertDialogPrimitive.Description className={cn('text-muted-foreground', className)} {...props} />
 }
 

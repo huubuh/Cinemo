@@ -4,10 +4,20 @@ import { Button } from '../../components/ui/button.tsx'
 import { formatMoney } from '../../lib/format.ts'
 import { bookedSeats } from './bookingApi.ts'
 import { SEAT_TYPES } from '../cinema/roomTypes.ts'
+import type { BookableSeat, Booking } from './types.ts'
 import { seatLabels } from './useSeatSelection.ts'
 
-export default function SeatCart({ selected, heldBooking, error, pending, onRemove, onHold }) {
-  const total = selected.reduce((sum, seat) => sum + seat.price, 0)
+interface SeatCartProps {
+  selected: BookableSeat[]
+  heldBooking?: Booking
+  error?: string
+  pending: boolean
+  onRemove: (seat: BookableSeat) => void
+  onHold: () => void
+}
+
+export default function SeatCart({ selected, heldBooking, error, pending, onRemove, onHold }: SeatCartProps) {
+  const total = selected.reduce((sum, seat) => sum + (seat.price ?? 0), 0)
   const empty = selected.length === 0
   const unchanged =
     heldBooking?.seats.length === selected.length &&
@@ -21,7 +31,7 @@ export default function SeatCart({ selected, heldBooking, error, pending, onRemo
             <li key={seat.seatId} className="flex min-h-12 items-center gap-2 rounded border border-border pl-3">
               <span className="w-10 text-xl font-semibold tabular-nums">{seat.label}</span>
               <span className="flex-1 text-sm whitespace-nowrap text-muted-foreground">{SEAT_TYPES[seat.type].label}</span>
-              <span className="text-sm tabular-nums">{formatMoney(seat.price)}</span>
+              <span className="text-sm tabular-nums">{formatMoney(seat.price ?? 0)}</span>
               <Button
                 type="button"
                 variant="ghost"

@@ -9,7 +9,7 @@ import AdminPage from './AdminPage.tsx'
 export default function MovieFormPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const query = useQuery({ ...adminMovieQuery(id), enabled: Boolean(id) })
+  const query = useQuery({ ...adminMovieQuery(id!), enabled: Boolean(id) })
 
   const handleSaved = () => navigate('/admin/movies')
 

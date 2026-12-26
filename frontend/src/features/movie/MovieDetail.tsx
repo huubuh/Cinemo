@@ -7,13 +7,14 @@ import { categoryNames } from './categoryNames.ts'
 import { NOW_SHOWING } from './movieApi.ts'
 import MoviePoster from './MoviePoster.tsx'
 import MovieTitle from './MovieTitle.tsx'
+import type { Movie } from './types.ts'
 import { POSTER_TRANSITION } from './usePosterTransition.ts'
 
 const LAYOUT = 'grid gap-8 sm:grid-cols-[240px_minmax(0,1fr)] sm:gap-10 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-16'
 const POSTER = 'w-[min(60vw,260px)] sm:w-full'
 const INFO = 'flex min-w-0 flex-col items-start gap-6'
 
-export default function MovieDetail({ movie, scheduleId }) {
+export default function MovieDetail({ movie, scheduleId }: { movie: Movie; scheduleId?: string }) {
   const { search } = useLocation()
   const facts = [
     ['Khởi chiếu', formatDate(movie.releaseDate)],

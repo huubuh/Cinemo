@@ -1,8 +1,16 @@
 import { cn } from 'cn'
-import { useState } from 'react'
+import { type CSSProperties, useState } from 'react'
 
-export default function ImageFrame({ title, url, className, loading = 'lazy', style }) {
-  const [failedUrl, setFailedUrl] = useState(null)
+export interface ImageFrameProps {
+  title: string
+  url?: string | null
+  className?: string
+  loading?: 'lazy' | 'eager'
+  style?: CSSProperties
+}
+
+export default function ImageFrame({ title, url, className, loading = 'lazy', style }: ImageFrameProps) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
   const shape = cn('w-full rounded bg-muted', className)
 
   if (!url || failedUrl === url) {

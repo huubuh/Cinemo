@@ -5,8 +5,15 @@ import IconButton from '../../components/IconButton.tsx'
 import StatusBadge from '../../components/StatusBadge.tsx'
 import { TableActionsCell, TableCell, TableRow } from '../../components/ui/table.tsx'
 import { ROLES, toggleLock } from './accountAdminApi.ts'
+import type { Account } from './types.ts'
 
-export default function AccountRow({ account, cinemaName, onChangeCinema }) {
+interface AccountRowProps {
+  account: Account
+  cinemaName?: string
+  onChangeCinema: () => void
+}
+
+export default function AccountRow({ account, cinemaName, onChangeCinema }: AccountRowProps) {
   const locked = account.status === 'LOCKED'
 
   return (

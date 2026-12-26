@@ -9,12 +9,13 @@ import { categoryNames } from './categoryNames.ts'
 import MovieDeck from './MovieDeck.tsx'
 import MoviePoster from './MoviePoster.tsx'
 import MovieTitle from './MovieTitle.tsx'
+import type { Movie } from './types.ts'
 
 const FADE = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
 
-export default function MovieHero({ movies, scheduleId }) {
+export default function MovieHero({ movies, scheduleId }: { movies: Movie[]; scheduleId: string }) {
   const [position, setPosition] = useState(0)
-  const movie = movies.at(position % movies.length)
+  const movie = movies.at(position % movies.length)!
 
   return (
     <section className="under-header relative isolate overflow-hidden" aria-label="Phim nổi bật">

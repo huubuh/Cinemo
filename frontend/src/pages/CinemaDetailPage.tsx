@@ -7,7 +7,7 @@ import CinemaSchedule from '../features/showtime/CinemaSchedule.tsx'
 import { isNotFound } from '../lib/apiClient.ts'
 
 export default function CinemaDetailPage() {
-  const { id } = useParams()
+  const { id = '' } = useParams()
   const query = useQuery(cinemaQuery(id))
   const { data: cinema, isPending, isLoadingError, error } = query
   const notFound = isNotFound(error)

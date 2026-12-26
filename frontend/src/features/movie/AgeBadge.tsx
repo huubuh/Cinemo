@@ -1,4 +1,6 @@
-export const AGE_RATINGS = {
+import type { AgeRating } from './types.ts'
+
+export const AGE_RATINGS: Record<AgeRating, string> = {
   P: 'Phù hợp mọi lứa tuổi',
   K: 'Dưới 13 tuổi xem cùng cha mẹ hoặc người giám hộ',
   T13: 'Từ đủ 13 tuổi',
@@ -6,7 +8,12 @@ export const AGE_RATINGS = {
   T18: 'Từ đủ 18 tuổi',
 }
 
-export default function AgeBadge({ rating, showDescription = false }) {
+interface AgeBadgeProps {
+  rating?: AgeRating | null
+  showDescription?: boolean
+}
+
+export default function AgeBadge({ rating, showDescription = false }: AgeBadgeProps) {
   if (!rating) return null
   return (
     <span className="inline-flex items-center gap-2">

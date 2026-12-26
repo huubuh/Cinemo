@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 
 const WARNING_SECONDS = 120
 
-export default function HoldTimer({ expiresAt, secondsLeft }) {
+export default function HoldTimer({ expiresAt, secondsLeft }: { expiresAt: string; secondsLeft: number }) {
   const urgent = secondsLeft <= WARNING_SECONDS
   useEffect(() => {
     if (urgent) toast.warning('Còn chưa đầy 2 phút giữ ghế', { id: `hold-${expiresAt}` })

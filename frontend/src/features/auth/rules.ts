@@ -5,7 +5,7 @@ export const emailRules = {
 }
 
 export const fullNameRules = {
-  validate: (value) => value.trim() !== '' || 'Họ tên không được để trống',
+  validate: (value: string) => value.trim() !== '' || 'Họ tên không được để trống',
   maxLength: { value: 255, message: 'Họ tên tối đa 255 ký tự' },
 }
 

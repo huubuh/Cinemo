@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
 import { Button } from './ui/button.tsx'
 
-const COLUMNS = [
+type FooterEntry = [label: string, to?: string]
+
+const COLUMNS: { title: string; links: FooterEntry[] }[] = [
   {
     title: 'Khám phá',
     links: [
@@ -21,9 +23,9 @@ const COLUMNS = [
   },
 ]
 
-const LEGAL = [['Điều khoản sử dụng'], ['Chính sách bảo mật']]
+const LEGAL: FooterEntry[] = [['Điều khoản sử dụng'], ['Chính sách bảo mật']]
 
-function FooterLink({ link: [label, to] }) {
+function FooterLink({ link: [label, to] }: { link: FooterEntry }) {
   const className = 'inline-flex min-h-11 cursor-pointer items-center transition-colors hover:text-primary'
   return to ? (
     <Link to={to} className={className}>

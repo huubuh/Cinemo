@@ -5,9 +5,15 @@ import { Input } from './ui/input.tsx'
 
 const TYPING_DELAY = 250
 
-export default function SearchField({ label, value, onChange }) {
-  const inputRef = useRef(null)
-  const timerRef = useRef(null)
+interface SearchFieldProps {
+  label: string
+  value: string
+  onChange: (value: string) => void
+}
+
+export default function SearchField({ label, value, onChange }: SearchFieldProps) {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const timerRef = useRef<number>(undefined)
   const sentRef = useRef(value)
   const onChangeRef = useRef(onChange)
 
@@ -21,25 +27,26 @@ export default function SearchField({ label, value, onChange }) {
     if (value === sentRef.current) return
     clearTimeout(timerRef.current)
     sentRef.current = value
-    inputRef.current.value = value
+    if (inputRef.current) inputRef.current.value = value
   }, [value])
 
   useEffect(() => () => clearTimeout(timerRef.current), [])
 
   function send() {
-    const next = inputRef.current.value.trim()
-    if (next === sentRef.current) return
+    const next = inputRef.current?.value.trim()
+    if (next === undefined || next === sentRef.current) return
     sentRef.current = next
     onChangeRef.current(next)
   }
 
   function handleType() {
     clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(send, TYPING_DELAY)
+    timerRef.current = window.setTimeout(send, TYPING_DELAY)
   }
 
   function handleClear() {
     clearTimeout(timerRef.current)
+    if (!inputRef.current) return
     inputRef.current.value = ''
     inputRef.current.focus()
     send()

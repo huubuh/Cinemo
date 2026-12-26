@@ -1,9 +1,9 @@
 import { useSearchParams } from 'react-router-dom'
 
-export function useUrlParam(name, options) {
+export function useUrlParam(name: string, options: string[]) {
   const [searchParams, setSearchParams] = useSearchParams()
 
-  function setValue(value) {
+  function setValue(value: string) {
     setSearchParams(
       (params) => {
         if (value) params.set(name, value)
@@ -15,5 +15,5 @@ export function useUrlParam(name, options) {
   }
 
   const requested = searchParams.get(name)
-  return [options.find((option) => option === requested), setValue]
+  return [options.find((option) => option === requested), setValue] as const
 }

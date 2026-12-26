@@ -1,11 +1,27 @@
 import { cn } from 'cn'
+import type { ComponentProps } from 'react'
 
-function scrollToCenter(element) {
+function scrollToCenter(element: HTMLElement | null) {
   if (element) element.scrollLeft = (element.scrollWidth - element.clientWidth) / 2
 }
 
 // left, right: bề rộng cột chữ hàng
-export default function RoomFrame({ totalRows, totalColumns, left, right = '', className, children, ...props }) {
+interface RoomFrameProps extends ComponentProps<'div'> {
+  totalRows: number
+  totalColumns: number
+  left: string
+  right?: string
+}
+
+export default function RoomFrame({
+  totalRows,
+  totalColumns,
+  left,
+  right = '',
+  className,
+  children,
+  ...props
+}: RoomFrameProps) {
   return (
     <div className="@container">
       <div ref={scrollToCenter} className="overflow-x-auto pb-4">

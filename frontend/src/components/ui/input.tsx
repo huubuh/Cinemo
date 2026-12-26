@@ -1,7 +1,8 @@
 import { cn } from 'cn'
+import type { ComponentProps } from 'react'
 
 // shadcn/ui, đã chỉnh
-function Input({ className, ...props }) {
+function Input({ className, ...props }: ComponentProps<'input'>) {
   return (
     <input
       data-slot="input"

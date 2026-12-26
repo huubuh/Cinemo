@@ -1,12 +1,24 @@
 import { useMutation } from '@tanstack/react-query'
-import { useRef } from 'react'
-import { useController } from 'react-hook-form'
-import { uploadImage } from '../lib/uploadImage.ts'
+import { type ChangeEvent, type ReactNode, useRef } from 'react'
+import { type FieldValues, useController, type UseControllerProps } from 'react-hook-form'
+import { type ImageType, uploadImage } from '../lib/uploadImage.ts'
 import { Button } from './ui/button.tsx'
 
-export default function ImageField({ control, name, type, className, children }) {
-  const inputRef = useRef(null)
-  const upload = useMutation({ mutationFn: (file) => uploadImage(type, file) })
+interface ImageFieldProps<T extends FieldValues> extends Pick<UseControllerProps<T>, 'control' | 'name'> {
+  type: ImageType
+  className?: string
+  children: (url: string) => ReactNode
+}
+
+export default function ImageField<T extends FieldValues>({
+  control,
+  name,
+  type,
+  className,
+  children,
+}: ImageFieldProps<T>) {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const upload = useMutation({ mutationFn: (file: File) => uploadImage(type, file) })
   const { field, fieldState } = useController({
     control,
     name,
@@ -14,8 +26,8 @@ export default function ImageField({ control, name, type, className, children })
   })
   const error = upload.error ?? fieldState.error
 
-  function handleFile(event) {
-    const [file] = event.target.files
+  function handleFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
     event.target.value = ''
     if (file) upload.mutate(file, { onSuccess: field.onChange })
   }
@@ -35,7 +47,7 @@ export default function ImageField({ control, name, type, className, children })
         type="button"
         variant="outline"
         disabled={upload.isPending}
-        onClick={() => inputRef.current.click()}
+        onClick={() => inputRef.current?.click()}
       >
         {upload.isPending ? 'Đang tải ảnh…' : field.value ? 'Đổi ảnh' : 'Tải ảnh lên'}
       </Button>

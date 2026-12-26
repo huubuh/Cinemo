@@ -1,15 +1,24 @@
 import { useId, useState } from 'react'
-import { Controller } from 'react-hook-form'
+import { Controller, type UseFormReturn } from 'react-hook-form'
 import { toast } from 'sonner'
 import { InputOTP } from '../../components/ui/input-otp.tsx'
+import type { ApiError } from '../../lib/apiClient.ts'
 import { useSecondsLeft } from '../../lib/useSecondsLeft.ts'
 import { OTP_LENGTH, otpRules } from './rules.ts'
+import type { OtpValues } from './types.ts'
 
 const RESEND_WAIT = 60_000
 
-const submitForm = (input) => input.form.requestSubmit()
+const submitForm = (input: HTMLInputElement) => input.form?.requestSubmit()
 
-export default function OtpField({ form, sentAt, onResend, onComplete = submitForm }) {
+interface OtpFieldProps {
+  form: UseFormReturn<OtpValues>
+  sentAt: number
+  onResend: () => Promise<unknown>
+  onComplete?: (input: HTMLInputElement) => void
+}
+
+export default function OtpField({ form, sentAt, onResend, onComplete = submitForm }: OtpFieldProps) {
   const id = useId()
   const [lastSentAt, setLastSentAt] = useState(sentAt)
   const [sending, setSending] = useState(false)
@@ -25,7 +34,7 @@ export default function OtpField({ form, sentAt, onResend, onComplete = submitFo
       form.setFocus('otp')
       toast.success('Đã gửi mã mới')
     } catch (failure) {
-      form.setError('otp', { message: failure.message })
+      form.setError('otp', { message: (failure as ApiError).message })
     } finally {
       setSending(false)
     }
@@ -48,7 +57,7 @@ export default function OtpField({ form, sentAt, onResend, onComplete = submitFo
             autoFocus
             aria-invalid={Boolean(error)}
             aria-describedby={error ? `${id}-note` : undefined}
-            onComplete={() => onComplete(document.getElementById(id))}
+            onComplete={() => onComplete(document.getElementById(id) as HTMLInputElement)}
           />
         )}
       />

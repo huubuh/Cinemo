@@ -10,8 +10,9 @@ import BookingSummary from '../features/booking/BookingSummary.tsx'
 import CancelBooking from '../features/booking/CancelBooking.tsx'
 import HoldTimer from '../features/booking/HoldTimer.tsx'
 import TicketList from '../features/booking/TicketList.tsx'
+import type { Booking } from '../features/booking/types.ts'
 import PayButton from '../features/payment/PayButton.tsx'
-import { readVnpayResult } from '../features/payment/paymentApi.ts'
+import { type PaymentResult, readVnpayResult } from '../features/payment/paymentApi.ts'
 import ShowtimeInfo, { ShowtimeInfoSkeleton } from '../features/showtime/ShowtimeInfo.tsx'
 import { schedulePath } from '../features/showtime/schedulePath.ts'
 import { showtimeQuery } from '../features/showtime/showtimeApi.ts'
@@ -19,15 +20,15 @@ import { useShowtimeDetails } from '../features/showtime/useShowtimeDetails.ts'
 import { isNotFound } from '../lib/apiClient.ts'
 import { useSecondsLeft } from '../lib/useSecondsLeft.ts'
 
-const seatPath = (booking) => `/showtimes/${booking.showtimeId}?seats=${bookedSeats(booking, ',')}`
+const seatPath = (booking: Booking) => `/showtimes/${booking.showtimeId}?seats=${bookedSeats(booking, ',')}`
 
 export default function BookingPage() {
-  const { id } = useParams()
+  const { id = '' } = useParams()
   const [searchParams] = useSearchParams()
   const payment = readVnpayResult(searchParams)
   const query = useQuery(bookingQuery(id, payment.paid))
   const booking = query.data
-  const { data: showtime } = useQuery({ ...showtimeQuery(booking?.showtimeId), enabled: Boolean(booking) })
+  const { data: showtime } = useQuery({ ...showtimeQuery(booking?.showtimeId ?? ''), enabled: Boolean(booking) })
   const notFound = isNotFound(query.error)
 
   return (
@@ -50,7 +51,7 @@ export default function BookingPage() {
   )
 }
 
-function BookingContent({ booking, payment }) {
+function BookingContent({ booking, payment }: { booking: Booking; payment: PaymentResult }) {
   const { query, showtime, movie, cinema } = useShowtimeDetails(booking.showtimeId)
   const secondsLeft = useSecondsLeft(Date.parse(booking.expiresAt))
   const pending = booking.status === 'PENDING' && secondsLeft > 0

@@ -5,10 +5,11 @@ import FormSelect from '../../components/FormSelect.tsx'
 import ImageField from '../../components/ImageField.tsx'
 import ImageFrame from '../../components/ImageFrame.tsx'
 import { toOptions } from '../../lib/format.ts'
-import { PRODUCT_TYPES, saveProduct } from './productAdminApi.ts'
+import { PRODUCT_TYPES, type ProductValues, saveProduct } from './productAdminApi.ts'
+import type { Product } from './types.ts'
 
-export default function ProductForm({ product, onSaved }) {
-  const form = useForm({
+export default function ProductForm({ product, onSaved }: { product: Partial<Product>; onSaved: () => void }) {
+  const form = useForm<ProductValues>({
     defaultValues: {
       name: product.name ?? '',
       description: product.description ?? '',
@@ -21,7 +22,7 @@ export default function ProductForm({ product, onSaved }) {
   const { control, register } = form
   const { errors } = form.formState
 
-  async function handleSave(values) {
+  async function handleSave(values: ProductValues) {
     await saveProduct(product.id, values)
     onSaved()
   }

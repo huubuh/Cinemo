@@ -1,6 +1,7 @@
-import { cva } from 'class-variance-authority'
+import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from 'cn'
 import { Slot } from 'radix-ui'
+import type { ComponentProps } from 'react'
 
 // shadcn/ui, đã chỉnh
 const buttonVariants = cva(
@@ -27,7 +28,11 @@ const buttonVariants = cva(
   },
 )
 
-function Button({ className, variant, size, asChild = false, ...props }) {
+interface ButtonProps extends ComponentProps<'button'>, VariantProps<typeof buttonVariants> {
+  asChild?: boolean
+}
+
+function Button({ className, variant, size, asChild = false, ...props }: ButtonProps) {
   const Comp = asChild ? Slot.Root : 'button'
   return <Comp data-slot="button" className={cn(buttonVariants({ variant, size }), className)} {...props} />
 }

@@ -1,11 +1,30 @@
 import { useMutation } from '@tanstack/react-query'
+import type { LucideIcon } from 'lucide-react'
+import type { ComponentProps } from 'react'
 import { toast } from 'sonner'
 import ConfirmContent from './ConfirmContent.tsx'
 import IconButton from './IconButton.tsx'
 import { AlertDialog, AlertDialogTrigger } from './ui/alert-dialog.tsx'
 import { Button } from './ui/button.tsx'
 
-export default function ConfirmButton({ title, description, label, pendingLabel, icon, action, ...props }) {
+interface ConfirmButtonProps extends Omit<ComponentProps<typeof Button>, 'title'> {
+  title: string
+  description?: string
+  label: string
+  pendingLabel?: string
+  icon?: LucideIcon
+  action: () => Promise<unknown>
+}
+
+export default function ConfirmButton({
+  title,
+  description,
+  label,
+  pendingLabel,
+  icon,
+  action,
+  ...props
+}: ConfirmButtonProps) {
   const { mutate, isPending } = useMutation({
     mutationFn: action,
     onError: (error) => toast.error(error.message),

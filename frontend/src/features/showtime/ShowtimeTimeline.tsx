@@ -1,31 +1,63 @@
 import { cn } from 'cn'
 import { EyeOffIcon } from 'lucide-react'
+import type { MouseEvent } from 'react'
 import { formatTime, toInstant, toIsoDate } from '../../lib/date.ts'
 import { SCREEN_TYPES } from '../cinema/roomTypes.ts'
-import { OPENING_HOUR } from './showtimeSlots.ts'
+import type { Room } from '../cinema/types.ts'
+import type { Movie } from '../movie/types.ts'
+import { type Draft, OPENING_HOUR } from './showtimeSlots.ts'
+import type { Showtime } from './types.ts'
 
 const HOUR = 3_600_000
 const CLOSING_HOUR = 24
 
 // Qua nửa đêm thì vượt 24
-function hoursOf({ startsAt, endsAt }) {
+function hoursOf({ startsAt, endsAt }: Showtime | Draft) {
   const dayStart = toInstant(toIsoDate(startsAt))
-  return { start: (new Date(startsAt) - dayStart) / HOUR, end: (new Date(endsAt) - dayStart) / HOUR }
+  return {
+    start: (new Date(startsAt).getTime() - dayStart) / HOUR,
+    end: (new Date(endsAt).getTime() - dayStart) / HOUR,
+  }
 }
 
-export default function ShowtimeTimeline({ date, rooms, showtimes, drafts, movieOf, loading, onSelect, onPick }) {
+interface BoardRoom extends Room {
+  canAdd: boolean
+  problem: string | null
+}
+
+interface ShowtimeTimelineProps {
+  date: string
+  rooms: BoardRoom[]
+  showtimes: Showtime[]
+  drafts: Draft[]
+  movieOf: (id: string) => Movie | undefined
+  loading: boolean
+  onSelect: (showtime: Showtime) => void
+  onPick: (roomId: string, from?: number) => void
+}
+
+export default function ShowtimeTimeline({
+  date,
+  rooms,
+  showtimes,
+  drafts,
+  movieOf,
+  loading,
+  onSelect,
+  onPick,
+}: ShowtimeTimelineProps) {
   const dayStart = toInstant(date)
   const all = [...showtimes, ...drafts].map(hoursOf)
   const from = Math.min(OPENING_HOUR, ...all.map(({ start }) => Math.floor(start)))
   const to = Math.max(CLOSING_HOUR, ...all.map(({ end }) => Math.ceil(end)))
   const hours = Array.from({ length: to - from }, (_, index) => from + index)
-  const percent = (hourCount) => `${(hourCount / hours.length) * 100}%`
-  const place = (showtime) => {
+  const percent = (hourCount: number) => `${(hourCount / hours.length) * 100}%`
+  const place = (showtime: Showtime | Draft) => {
     const { start, end } = hoursOf(showtime)
     return { left: percent(start - from), width: percent(end - start) }
   }
 
-  function handlePick(roomId, { detail, clientX, currentTarget }) {
+  function handlePick(roomId: string, { detail, clientX, currentTarget }: MouseEvent) {
     // Bấm bằng bàn phím
     if (detail === 0) return onPick(roomId)
     const { left, width } = currentTarget.getBoundingClientRect()
@@ -116,7 +148,7 @@ export default function ShowtimeTimeline({ date, rooms, showtimes, drafts, movie
   )
 }
 
-function BlockLabel({ movie, showtime }) {
+function BlockLabel({ movie, showtime }: { movie?: Movie; showtime: Showtime | Draft }) {
   return (
     <>
       <span className="line-clamp-2 text-sm/tight font-semibold">

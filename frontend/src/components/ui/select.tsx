@@ -1,12 +1,13 @@
 import { cn } from 'cn'
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
 import { Select as SelectPrimitive } from 'radix-ui'
+import type { ComponentProps } from 'react'
 
 // shadcn/ui, đã chỉnh
 const Select = SelectPrimitive.Root
 const SelectValue = SelectPrimitive.Value
 
-function SelectTrigger({ className, children, ...props }) {
+function SelectTrigger({ className, children, ...props }: ComponentProps<typeof SelectPrimitive.Trigger>) {
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
@@ -24,7 +25,7 @@ function SelectTrigger({ className, children, ...props }) {
   )
 }
 
-function SelectContent({ className, children, ...props }) {
+function SelectContent({ className, children, ...props }: ComponentProps<typeof SelectPrimitive.Content>) {
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
@@ -49,7 +50,7 @@ function SelectContent({ className, children, ...props }) {
   )
 }
 
-function SelectItem({ className, children, ...props }) {
+function SelectItem({ className, children, ...props }: ComponentProps<typeof SelectPrimitive.Item>) {
   return (
     <SelectPrimitive.Item
       data-slot="select-item"

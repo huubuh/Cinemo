@@ -1,4 +1,12 @@
-export default function AuthPage({ title, description, children }) {
+import type { ReactNode } from 'react'
+
+interface AuthPageProps {
+  title: string
+  description?: ReactNode
+  children: ReactNode
+}
+
+export default function AuthPage({ title, description, children }: AuthPageProps) {
   return (
     <div className="flex min-h-[calc(100dvh-var(--header-height))] items-center justify-center py-10 sm:px-4">
       <title>{`${title} | Cinemo`}</title>

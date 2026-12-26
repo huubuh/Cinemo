@@ -7,13 +7,14 @@ import { Dialog } from '../../components/ui/dialog.tsx'
 import { adminRoomsQuery, ROOM_STATUSES } from './cinemaAdminApi.ts'
 import RoomForm from './RoomForm.tsx'
 import { SCREEN_TYPES } from './roomTypes.ts'
+import type { Room } from './types.ts'
 
-export default function RoomList({ cinemaId }) {
-  const [editing, setEditing] = useState(null)
+export default function RoomList({ cinemaId }: { cinemaId: string }) {
+  const [editing, setEditing] = useState<Partial<Room> | null>(null)
   const navigate = useNavigate()
   const query = useQuery(adminRoomsQuery(cinemaId))
 
-  function handleSaved(room) {
+  function handleSaved(room: Room) {
     setEditing(null)
     if (room.totalRows === 0) navigate(layoutPath(room))
   }
@@ -64,4 +65,4 @@ export default function RoomList({ cinemaId }) {
   )
 }
 
-const layoutPath = (room) => `/admin/cinemas/${room.cinemaId}/rooms/${room.id}`
+const layoutPath = (room: Room) => `/admin/cinemas/${room.cinemaId}/rooms/${room.id}`

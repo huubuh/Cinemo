@@ -1,18 +1,23 @@
 import { EyeIcon, EyeOffIcon } from 'lucide-react'
-import { useState } from 'react'
+import { type ComponentProps, useState } from 'react'
 import Field from './Field.tsx'
+import type { FieldLabels } from './Field.tsx'
 import { Button } from './ui/button.tsx'
 import { Input } from './ui/input.tsx'
 import { Textarea } from './ui/textarea.tsx'
 
-export default function FormField({ label, error, hint, action, type = 'text', children, ...props }) {
+interface FormFieldProps extends FieldLabels, ComponentProps<'input'> {
+  rows?: number
+}
+
+export default function FormField({ label, error, hint, action, type = 'text', children, ...props }: FormFieldProps) {
   const [visible, setVisible] = useState(false)
   const isPassword = type === 'password'
   return (
     <Field label={label} error={error} hint={hint} action={action}>
       {(control) =>
         props.rows ? (
-          <Textarea {...control} {...props} />
+          <Textarea {...control} {...(props as ComponentProps<'textarea'>)} />
         ) : (
           <div className="relative">
             <Input

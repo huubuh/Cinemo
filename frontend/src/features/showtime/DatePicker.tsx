@@ -3,12 +3,18 @@ import { useId } from 'react'
 import { formatDayMonth, formatWeekday, today } from '../../lib/date.ts'
 
 // scrollIntoView cuộn cả trang
-function scrollToCenter(button) {
+function scrollToCenter(button: HTMLButtonElement | null) {
   const row = button?.parentElement
-  if (row) row.scrollLeft = button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2
+  if (button && row) row.scrollLeft = button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2
 }
 
-export default function DatePicker({ days, value, onChange }) {
+interface DatePickerProps {
+  days: string[]
+  value: string
+  onChange: (day: string) => void
+}
+
+export default function DatePicker({ days, value, onChange }: DatePickerProps) {
   const firstDay = today()
   const highlightId = useId()
   return (

@@ -1,6 +1,7 @@
 import { QRCodeSVG } from 'qrcode.react'
+import type { Ticket } from './types.ts'
 
-export default function TicketList({ tickets }) {
+export default function TicketList({ tickets }: { tickets: Ticket[] }) {
   return (
     <ul className="grid gap-6 sm:grid-cols-2">
       {tickets.map((ticket) => (

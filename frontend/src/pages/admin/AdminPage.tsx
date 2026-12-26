@@ -1,6 +1,15 @@
 import { cn } from 'cn'
+import type { ReactNode } from 'react'
 
-export default function AdminPage({ title, back, actions, className, children }) {
+interface AdminPageProps {
+  title: string
+  back?: ReactNode
+  actions?: ReactNode
+  className?: string
+  children: ReactNode
+}
+
+export default function AdminPage({ title, back, actions, className, children }: AdminPageProps) {
   return (
     <div className={cn('page-container py-8', className)}>
       <title>{`${title} | Quản trị Cinemo`}</title>

@@ -1,9 +1,17 @@
 import { cn } from 'cn'
 import styles from './MovieDeck.module.css'
 import MoviePoster from './MoviePoster.tsx'
+import type { Movie } from './types.ts'
 
 // position có thể âm hoặc vượt số phim
-export default function MovieDeck({ movies, position, onChange, className }) {
+interface MovieDeckProps {
+  movies: Movie[]
+  position: number
+  onChange: (position: number) => void
+  className?: string
+}
+
+export default function MovieDeck({ movies, position, onChange, className }: MovieDeckProps) {
   const visible = movies.length > 4 ? 2 : 1
   const reach = visible * 2
   return (
@@ -12,7 +20,7 @@ export default function MovieDeck({ movies, position, onChange, className }) {
         const offset = index - reach
         const distance = Math.abs(offset)
         const slot = position + offset
-        const movie = movies.at(slot % movies.length)
+        const movie = movies.at(slot % movies.length)!
         return (
           <button
             key={slot}

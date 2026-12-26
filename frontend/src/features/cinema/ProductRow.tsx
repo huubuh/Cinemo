@@ -4,9 +4,10 @@ import ImageFrame from '../../components/ImageFrame.tsx'
 import StatusBadge from '../../components/StatusBadge.tsx'
 import { TableActionsCell, TableCell, TableRow, TableRowAction } from '../../components/ui/table.tsx'
 import { formatMoney } from '../../lib/format.ts'
-import { PRODUCT_TYPES, SALE_STATUSES, toggleProduct } from './productAdminApi.ts'
+import { PRODUCT_TYPES, saleStatus, toggleProduct } from './productAdminApi.ts'
+import type { Product } from './types.ts'
 
-export default function ProductRow({ product, onEdit }) {
+export default function ProductRow({ product, onEdit }: { product: Product; onEdit: () => void }) {
   return (
     <TableRow>
       <TableCell className="wrap-anywhere">
@@ -21,7 +22,7 @@ export default function ProductRow({ product, onEdit }) {
       <TableCell className="whitespace-nowrap">{PRODUCT_TYPES[product.type]}</TableCell>
       <TableCell className="whitespace-nowrap tabular-nums lg:text-right">{formatMoney(product.price)}</TableCell>
       <TableCell>
-        <StatusBadge tone={product.active ? 'success' : 'destructive'}>{SALE_STATUSES[product.active]}</StatusBadge>
+        <StatusBadge tone={product.active ? 'success' : 'destructive'}>{saleStatus(product.active)}</StatusBadge>
       </TableCell>
       <TableActionsCell>
         <ActionButton

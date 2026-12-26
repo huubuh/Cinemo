@@ -1,8 +1,9 @@
 import { cn } from 'cn'
 import { Slot } from 'radix-ui'
+import type { ComponentProps, ReactNode } from 'react'
 
 // Dưới 1024px xếp dọc
-function Table({ className, ...props }) {
+function Table({ className, ...props }: ComponentProps<'table'>) {
   return (
     <div data-slot="table-container" className="overflow-hidden rounded-lg border border-border bg-card">
       <table className={cn('w-full text-left max-lg:block', className)} {...props} />
@@ -10,7 +11,7 @@ function Table({ className, ...props }) {
   )
 }
 
-function TableHeader({ children }) {
+function TableHeader({ children }: { children: ReactNode }) {
   return (
     <thead className="bg-muted text-sm text-muted-foreground max-lg:sr-only">
       <tr>{children}</tr>
@@ -18,11 +19,11 @@ function TableHeader({ children }) {
   )
 }
 
-function TableBody({ className, ...props }) {
+function TableBody({ className, ...props }: ComponentProps<'tbody'>) {
   return <tbody className={cn('max-lg:block', className)} {...props} />
 }
 
-function TableRow({ className, ...props }) {
+function TableRow({ className, ...props }: ComponentProps<'tr'>) {
   return (
     <tr
       className={cn(
@@ -34,7 +35,7 @@ function TableRow({ className, ...props }) {
   )
 }
 
-function TableHead({ className, ...props }) {
+function TableHead({ className, ...props }: ComponentProps<'th'>) {
   return <th scope="col" className={cn('px-4 py-3 font-semibold whitespace-nowrap', className)} {...props} />
 }
 
@@ -46,12 +47,12 @@ function TableActionsHead() {
   )
 }
 
-function TableCell({ className, ...props }) {
+function TableCell({ className, ...props }: ComponentProps<'td'>) {
   return <td className={cn('max-lg:empty:hidden lg:px-4 lg:py-3', className)} {...props} />
 }
 
 // Bấm được cả dòng
-function TableRowAction({ asChild = false, ...props }) {
+function TableRowAction({ asChild = false, ...props }: ComponentProps<'button'> & { asChild?: boolean }) {
   const Comp = asChild ? Slot.Root : 'button'
   return (
     <Comp
@@ -63,7 +64,7 @@ function TableRowAction({ asChild = false, ...props }) {
 }
 
 // Bù đệm nút icon
-function TableActionsCell({ children }) {
+function TableActionsCell({ children }: { children: ReactNode }) {
   return (
     <TableCell className="whitespace-nowrap max-lg:-ml-3 lg:text-right">
       <div className="relative inline-flex">{children}</div>

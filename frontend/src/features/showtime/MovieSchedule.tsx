@@ -5,13 +5,16 @@ import FilterSelect from '../../components/FilterSelect.tsx'
 import { today } from '../../lib/date.ts'
 import { useUrlParam } from '../../lib/useUrlParam.ts'
 import { cinemasQuery } from '../cinema/cinemaApi.ts'
+import type { Cinema } from '../cinema/types.ts'
+import type { Movie } from '../movie/types.ts'
 import DatePicker from './DatePicker.tsx'
 import NoShowtimes from './NoShowtimes.tsx'
 import { showtimesQuery } from './showtimeApi.ts'
 import ShowtimeTimes, { ShowtimeTimesSkeleton } from './ShowtimeTimes.tsx'
+import type { Showtime } from './types.ts'
 import { useScheduleDate } from './useScheduleDate.ts'
 
-export default function MovieSchedule({ id, movie }) {
+export default function MovieSchedule({ id, movie }: { id: string; movie: Movie }) {
   const firstDay = movie.releaseDate > today() ? movie.releaseDate : today()
   const { days, date, setDate } = useScheduleDate(firstDay, movie.endDate)
 
@@ -22,8 +25,8 @@ export default function MovieSchedule({ id, movie }) {
   const cities = [...new Set(cinemas.data?.map((cinema) => cinema.city))]
   const [city, setCity] = useUrlParam('city', cities)
   const byCinema = Map.groupBy(showtimes.data ?? [], (showtime) => showtime.cinemaId)
-  const inCity = cinemas.data?.filter((cinema) => !city || cinema.city === city)
-  const open = inCity?.filter((cinema) => byCinema.has(cinema.id))
+  const inCity = cinemas.data?.filter((cinema) => !city || cinema.city === city) ?? []
+  const open = inCity.filter((cinema) => byCinema.has(cinema.id))
   const ready = cinemas.data && showtimes.data
 
   return (
@@ -60,7 +63,13 @@ export default function MovieSchedule({ id, movie }) {
   )
 }
 
-function CinemaList({ cinemas, byCinema, date }) {
+interface CinemaListProps {
+  cinemas: Cinema[]
+  byCinema: Map<string, Showtime[]>
+  date: string
+}
+
+function CinemaList({ cinemas, byCinema, date }: CinemaListProps) {
   return (
     <ul className="animate-rise">
       {cinemas.map((cinema) => (
@@ -79,7 +88,7 @@ function CinemaList({ cinemas, byCinema, date }) {
               {cinema.address}, {cinema.city}
             </p>
           </div>
-          <ShowtimeTimes showtimes={byCinema.get(cinema.id)} />
+          <ShowtimeTimes showtimes={byCinema.get(cinema.id) ?? []} />
         </li>
       ))}
     </ul>

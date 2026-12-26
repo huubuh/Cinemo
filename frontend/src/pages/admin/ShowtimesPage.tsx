@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { type ChangeEvent, useEffect, useRef } from 'react'
 import FilterSelect from '../../components/FilterSelect.tsx'
 import QueryContent from '../../components/QueryContent.tsx'
 import TextLink from '../../components/TextLink.tsx'
@@ -16,10 +16,11 @@ export default function ShowtimesPage() {
   const { searchParams, updateParams } = useListParams()
   const query = useQuery(adminCinemasQuery)
   const requested = searchParams.get('cinema')
-  const cinema = query.data?.find(({ id }) => id === requested) ?? query.data?.[0]
-  const requestedDate = searchParams.get('date')
+  const cinemas = query.data ?? []
+  const cinema = cinemas.find(({ id }) => id === requested) ?? cinemas.at(0)
+  const requestedDate = searchParams.get('date') ?? ''
   const date = Date.parse(requestedDate) ? requestedDate : today()
-  const setDate = (next) => updateParams({ date: next })
+  const setDate = (next: string) => updateParams({ date: next })
 
   return (
     <AdminPage title="Suất chiếu" className="max-w-none">
@@ -68,18 +69,18 @@ export default function ShowtimesPage() {
 }
 
 // Gõ dở vẫn là ngày hợp lệ nên phải đợi
-function DateInput({ value, onChange }) {
-  const inputRef = useRef(null)
-  const timerRef = useRef(null)
+function DateInput({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const timerRef = useRef<number>(undefined)
 
   useEffect(() => {
-    inputRef.current.value = value
+    if (inputRef.current) inputRef.current.value = value
     return () => clearTimeout(timerRef.current)
   }, [value])
 
-  function handleChange({ target }) {
+  function handleChange({ target }: ChangeEvent<HTMLInputElement>) {
     clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(() => target.value && onChange(target.value), 500)
+    timerRef.current = window.setTimeout(() => target.value && onChange(target.value), 500)
   }
 
   return (

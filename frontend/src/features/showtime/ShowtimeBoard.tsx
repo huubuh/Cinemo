@@ -6,22 +6,32 @@ import TextLink from '../../components/TextLink.tsx'
 import { Button } from '../../components/ui/button.tsx'
 import { formatLongDate, formatTimeRange, today } from '../../lib/date.ts'
 import { adminRoomsQuery, ROOM_STATUSES } from '../cinema/cinemaAdminApi.ts'
+import type { Cinema, Room } from '../cinema/types.ts'
 import { allMoviesQuery } from '../movie/movieAdminApi.ts'
+import type { Movie } from '../movie/types.ts'
 import { adminShowtimesQuery } from './showtimeAdminApi.ts'
 import ShowtimeDialog from './ShowtimeDialog.tsx'
 import ShowtimeForm from './ShowtimeForm.tsx'
 import ShowtimeTimeline from './ShowtimeTimeline.tsx'
 import { isPriceApplied, ticketPricesQuery } from './ticketPriceApi.ts'
+import type { Showtime, TicketPrice } from './types.ts'
 import { useShowtimeDrafts } from './useShowtimeDrafts.ts'
 
-export default function ShowtimeBoard({ cinema, date, onToday }) {
+interface ShowtimeBoardProps {
+  cinema: Cinema
+  date: string
+  onToday: () => void
+}
+
+export default function ShowtimeBoard({ cinema, date, onToday }: ShowtimeBoardProps) {
   const roomsQuery = useQuery(adminRoomsQuery(cinema.id))
   const moviesQuery = useQuery(allMoviesQuery)
   const showtimesQuery = useQuery(adminShowtimesQuery({ cinemaId: cinema.id, date }))
   const { data: prices } = useQuery(ticketPricesQuery(cinema.id))
 
-  const waiting = [roomsQuery, moviesQuery, showtimesQuery].find((query) => !query.data)
-  if (waiting) return <QueryContent query={waiting} />
+  if (!roomsQuery.data) return <QueryContent query={roomsQuery} />
+  if (!moviesQuery.data) return <QueryContent query={moviesQuery} />
+  if (!showtimesQuery.data) return <QueryContent query={showtimesQuery} />
   if (roomsQuery.data.length === 0) {
     return <TextLink to={`/admin/cinemas/${cinema.id}`}>Rạp chưa có phòng, thêm phòng trước</TextLink>
   }
@@ -41,22 +51,30 @@ export default function ShowtimeBoard({ cinema, date, onToday }) {
   )
 }
 
-const isShowable = (movie, date) =>
+const isShowable = (movie: Movie, date: string) =>
   movie.active && movie.releaseDate <= date && (!movie.endDate || movie.endDate >= date)
 
-const isUsable = (room) => room.totalRows > 0 && (room.status === 'AVAILABLE' || room.status === 'CLEANING')
+const isUsable = (room: Room) => room.totalRows > 0 && (room.status === 'AVAILABLE' || room.status === 'CLEANING')
 
-function roomProblem(room, prices, date) {
+function roomProblem(room: Room, prices: TicketPrice[] | undefined, date: string) {
   if (room.totalRows === 0) return 'Chưa có sơ đồ ghế'
   if (!isUsable(room)) return ROOM_STATUSES[room.status]
   const priced = prices?.some((price) => price.screenType === room.screenType && isPriceApplied(price, date)) ?? true
   return priced ? null : 'Chưa có giá vé'
 }
 
-function DaySchedule({ cinema, date, rooms, movies, showtimes, prices, loading, onToday }) {
+interface DayScheduleProps extends ShowtimeBoardProps {
+  rooms: Room[]
+  movies: Movie[]
+  showtimes: Showtime[]
+  prices?: TicketPrice[]
+  loading: boolean
+}
+
+function DaySchedule({ cinema, date, rooms, movies, showtimes, prices, loading, onToday }: DayScheduleProps) {
   const [adding, setAdding] = useState(false)
-  const [selected, setSelected] = useState(null)
-  const addButtonRef = useRef(null)
+  const [selected, setSelected] = useState<Showtime | null>(null)
+  const addButtonRef = useRef<HTMLButtonElement>(null)
   const canAdd = cinema.active && date >= today()
   const scheduled = showtimes.filter(({ status }) => status === 'SCHEDULED')
   const cancelled = showtimes.filter(({ status }) => status === 'CANCELLED')
@@ -67,9 +85,9 @@ function DaySchedule({ cinema, date, rooms, movies, showtimes, prices, loading, 
     problem: roomProblem(room, prices, date),
   }))
   const drafting = useShowtimeDrafts({ date, movies: showable, showtimes: scheduled })
-  const movieOf = (id) => movies.find((movie) => movie.id === id)
+  const movieOf = (id: string) => movies.find((movie) => movie.id === id)
 
-  function handlePick(roomId, from) {
+  function handlePick(roomId: string, from?: number) {
     drafting.pickSlot(roomId, from)
     setAdding(true)
   }
@@ -78,7 +96,7 @@ function DaySchedule({ cinema, date, rooms, movies, showtimes, prices, loading, 
     drafting.form.reset()
     // Nút ẩn không nhận con trỏ
     flushSync(() => setAdding(false))
-    addButtonRef.current.focus()
+    addButtonRef.current?.focus()
   }
 
   return (

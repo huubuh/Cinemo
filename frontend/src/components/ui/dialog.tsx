@@ -1,11 +1,18 @@
 import { cn } from 'cn'
 import { XIcon } from 'lucide-react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Button } from './button.tsx'
 
 // shadcn/ui, đã chỉnh
-export function Dialog({ title, className, onClose, children }) {
+interface DialogProps {
+  title?: string
+  className?: string
+  onClose: () => void
+  children: ReactNode
+}
+
+export function Dialog({ title, className, onClose, children }: DialogProps) {
   // Trả focus khi đóng
   const [opener] = useState(() => document.activeElement)
 
@@ -21,7 +28,7 @@ export function Dialog({ title, className, onClose, children }) {
           )}
           onCloseAutoFocus={(event) => {
             event.preventDefault()
-            opener?.focus()
+            if (opener instanceof HTMLElement) opener.focus()
           }}
         >
           <div className="mb-6 flex items-start justify-between gap-4">

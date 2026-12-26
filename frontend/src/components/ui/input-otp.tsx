@@ -1,8 +1,10 @@
 import { cn } from 'cn'
-import { OTPInput, REGEXP_ONLY_DIGITS } from 'input-otp'
+import { OTPInput, type OTPInputProps, REGEXP_ONLY_DIGITS, type SlotProps } from 'input-otp'
 
 // shadcn/ui, đã chỉnh
-function InputOTP(props) {
+type InputOTPProps = Omit<OTPInputProps, 'render' | 'children'>
+
+function InputOTP(props: InputOTPProps) {
   return (
     <OTPInput
       data-slot="input-otp"
@@ -17,7 +19,7 @@ function InputOTP(props) {
   )
 }
 
-function Slot({ char, isActive, hasFakeCaret, invalid }) {
+function Slot({ char, isActive, hasFakeCaret, invalid }: SlotProps & { invalid: InputOTPProps['aria-invalid'] }) {
   return (
     <div
       className={cn(

@@ -1,19 +1,23 @@
 import { Link, useLocation } from 'react-router-dom'
 import { formatTime } from '../../lib/date.ts'
+import type { ScreenType } from '../cinema/types.ts'
 import { rememberSchedule } from './schedulePath.ts'
 import { SCREEN_TYPES } from '../cinema/roomTypes.ts'
+import type { Showtime } from './types.ts'
 import { useShowtimeTransition } from './useShowtimeTransition.ts'
 
-export default function ShowtimeTimes({ showtimes }) {
+const SCREEN_ORDER = Object.keys(SCREEN_TYPES) as ScreenType[]
+
+export default function ShowtimeTimes({ showtimes }: { showtimes: Showtime[] }) {
   const { pathname, search } = useLocation()
   const byScreenType = Map.groupBy(showtimes, (showtime) => showtime.screenType)
   return (
     <div className="flex flex-col gap-4">
-      {Object.entries(SCREEN_TYPES).filter(([type]) => byScreenType.has(type)).map(([type, label]) => (
+      {SCREEN_ORDER.filter((type) => byScreenType.has(type)).map((type) => (
         <div key={type} className="grid gap-2 sm:grid-cols-[56px_minmax(0,1fr)]">
-          <p className="font-semibold sm:pt-2.5">{label}</p>
+          <p className="font-semibold sm:pt-2.5">{SCREEN_TYPES[type]}</p>
           <ul className="flex flex-wrap gap-2">
-            {byScreenType.get(type).map((showtime) => (
+            {byScreenType.get(type)?.map((showtime) => (
               <li key={showtime.id}>
                 <ShowtimeLink showtime={showtime} schedule={pathname + search} />
               </li>
@@ -25,7 +29,7 @@ export default function ShowtimeTimes({ showtimes }) {
   )
 }
 
-function ShowtimeLink({ showtime, schedule }) {
+function ShowtimeLink({ showtime, schedule }: { showtime: Showtime; schedule: string }) {
   const style = useShowtimeTransition(showtime.id)
   return (
     <Link

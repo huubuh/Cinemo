@@ -1,6 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { LazyMotion, MotionConfig } from 'motion/react'
-import { lazy, Suspense } from 'react'
+import { type ComponentType, lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate, Outlet, RouterProvider, ScrollRestoration } from 'react-router-dom'
 import Footer from './components/Footer.tsx'
 import Header from './components/Header.tsx'
@@ -32,7 +32,7 @@ function BookingLayout() {
   )
 }
 
-const page = (load) => async () => ({ Component: (await load()).default })
+const page = (load: () => Promise<{ default: ComponentType }>) => async () => ({ Component: (await load()).default })
 
 const Toaster = lazy(() => import('./components/ui/sonner.tsx'))
 
