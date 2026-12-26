@@ -9,6 +9,7 @@ import { Button } from '../../components/ui/button.jsx'
 import { Dialog } from '../../components/ui/dialog.jsx'
 import { adminCinemaQuery, toggleCinema } from '../../features/cinema/cinemaAdminApi.js'
 import CinemaForm from '../../features/cinema/CinemaForm.jsx'
+import ProductStock from '../../features/cinema/ProductStock.jsx'
 import RoomList from '../../features/cinema/RoomList.jsx'
 import TicketPrices from '../../features/showtime/TicketPrices.jsx'
 import AdminPage from './AdminPage.jsx'
@@ -64,6 +65,7 @@ export default function CinemaPage() {
             </div>
             <RoomList cinemaId={id} />
             <TicketPrices cinemaId={id} />
+            <ProductStock cinemaId={id} />
           </div>
         )}
       </QueryContent>
