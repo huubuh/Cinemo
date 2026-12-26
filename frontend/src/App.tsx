@@ -4,6 +4,7 @@ import { type ComponentType, lazy, Suspense } from 'react'
 import { createBrowserRouter, Navigate, Outlet, RouterProvider, ScrollRestoration } from 'react-router-dom'
 import Footer from './components/Footer.tsx'
 import Header from './components/Header.tsx'
+import { logout } from './features/auth/authApi.ts'
 import { GuestOnly, RequireAdmin, RequireAuth } from './features/auth/guards.tsx'
 import { seatSelectionLoader } from './features/booking/seatSelectionLoader.ts'
 import { queryClient } from './lib/queryClient.ts'
@@ -13,7 +14,7 @@ import NotFoundPage from './pages/NotFoundPage.tsx'
 function Layout() {
   return (
     <div className="flex min-h-dvh flex-col">
-      <Header />
+      <Header onLogout={logout} />
       <main className="flex-1">
         <Outlet />
       </main>

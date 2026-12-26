@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import ErrorMessage from '../components/ErrorMessage.tsx'
 import Pagination from '../components/Pagination.tsx'
 import { moviesQuery, NOW_SHOWING, UPCOMING } from '../features/movie/movieApi.ts'
@@ -17,7 +17,7 @@ export default function MoviesPage() {
   const categoryId = searchParams.get('category') ?? ''
 
   const params = { status, q, categoryId, page, size: PAGE_SIZE }
-  const query = useQuery(moviesQuery(params))
+  const query = useQuery({ ...moviesQuery(params), placeholderData: keepPreviousData })
   const { data, isPending, isLoadingError } = query
 
   return (

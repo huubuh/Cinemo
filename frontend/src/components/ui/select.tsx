@@ -33,7 +33,7 @@ function SelectContent({ className, children, ...props }: ComponentProps<typeof 
         position="popper"
         sideOffset={4}
         className={cn(
-          'z-50 max-h-[min(24rem,var(--radix-select-content-available-height))] w-(--radix-select-trigger-width) animate-fade overflow-hidden rounded-md border border-border bg-popover text-popover-foreground shadow-lg',
+          'z-50 max-h-[min(24rem,var(--radix-select-content-available-height))] w-(--radix-select-trigger-width) origin-(--radix-select-content-transform-origin) animate-pop overflow-hidden rounded-md border border-border bg-popover text-popover-foreground shadow-lg',
           className,
         )}
         {...props}
