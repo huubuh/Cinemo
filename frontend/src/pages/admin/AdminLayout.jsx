@@ -8,6 +8,7 @@ const LINKS = [
   ['/admin/categories', 'Thể loại'],
   ['/admin/cinemas', 'Rạp'],
   [SHOWTIMES, 'Suất chiếu'],
+  ['/admin/products', 'Bắp nước'],
   ['/admin/accounts', 'Tài khoản'],
 ]
 
