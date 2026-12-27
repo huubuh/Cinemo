@@ -9,6 +9,10 @@ export const fullNameRules = {
   maxLength: { value: 255, message: 'Họ tên tối đa 255 ký tự' },
 }
 
+export const phoneRules = {
+  pattern: { value: /^\s*0\d{9}\s*$/, message: 'Gồm 10 chữ số, bắt đầu bằng 0' },
+}
+
 export const PASSWORD_HINT = 'Tối thiểu 8 ký tự'
 
 export const newPasswordRules = {

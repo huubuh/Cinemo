@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, apiGet, apiPost } from '../../lib/apiClient.ts'
+import { ApiError, apiGet, apiPost, apiPut } from '../../lib/apiClient.ts'
+import { queryClient } from '../../lib/queryClient.ts'
 import { type Session, useSession } from '../../lib/session.ts'
 import type { User } from './types.ts'
 
@@ -11,6 +12,10 @@ export const profileQuery = queryOptions({
   queryFn: ({ signal }) => apiGet<User>('/users/me', { auth: true, signal }),
   staleTime: 0, // điểm đổi ở backend
 })
+
+export async function saveProfile(values: { fullName: string; phone: string }) {
+  queryClient.setQueryData(profileQuery.queryKey, await apiPut<User>('/users/me', values, { auth: true }))
+}
 
 async function signIn(path: string, body: object) {
   useSession.getState().setSession(await apiPost<Session>(path, body))

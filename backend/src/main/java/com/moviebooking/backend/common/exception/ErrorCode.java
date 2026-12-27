@@ -27,6 +27,7 @@ public enum ErrorCode {
     GOOGLE_LINK_CONFLICT(1113, "Email này đã liên kết với một tài khoản Google khác", HttpStatus.CONFLICT),
     NOT_STAFF_ACCOUNT(1114, "Chỉ gán rạp được cho tài khoản nhân viên", HttpStatus.BAD_REQUEST),
     ADMIN_NOT_LOCKABLE(1115, "Không thể khóa tài khoản quản trị", HttpStatus.BAD_REQUEST),
+    PHONE_EXISTED(1116, "Số điện thoại đã được sử dụng", HttpStatus.CONFLICT),
     NOT_ENOUGH_POINTS(1117, "Bạn chưa đủ điểm", HttpStatus.CONFLICT),
     MOVIE_NOT_FOUND(1201, "Không tìm thấy phim", HttpStatus.NOT_FOUND),
     CATEGORY_NOT_FOUND(1202, "Không tìm thấy thể loại", HttpStatus.NOT_FOUND),
