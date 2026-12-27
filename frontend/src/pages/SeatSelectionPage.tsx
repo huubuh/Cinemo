@@ -4,6 +4,7 @@ import BackLink from '../components/BackLink.tsx'
 import ErrorMessage from '../components/ErrorMessage.tsx'
 import { Button } from '../components/ui/button.tsx'
 import { createBooking, seatMapQuery } from '../features/booking/bookingApi.ts'
+import { notifyLostCoupon } from '../features/booking/notifyLostCoupon.ts'
 import BookingBanner from '../features/booking/BookingBanner.tsx'
 import BookingHeader from '../features/booking/BookingHeader.tsx'
 import BookingSteps from '../features/booking/BookingSteps.tsx'
@@ -37,7 +38,10 @@ export default function SeatSelectionPage() {
 
   const hold = useMutation({
     mutationFn: createBooking,
-    onSuccess: (booking) => navigate(`/bookings/${booking.id}/products`, { viewTransition: true }),
+    onSuccess: (booking) => {
+      notifyLostCoupon(heldBooking, booking)
+      navigate(`/bookings/${booking.id}/products`, { viewTransition: true })
+    },
     onError: () => queryClient.invalidateQueries(seatMapQuery(id)),
   })
 

@@ -62,7 +62,7 @@ export default function SeatCart({ selected, heldBooking, error, pending, onRemo
         <FormError message={error} className="mb-4" />
         {heldBooking && !unchanged && !pending && (
           <p className="mb-4 text-sm text-muted-foreground">
-            Đổi ghế sẽ hủy đơn đang giữ {bookedSeats(heldBooking)}.{' '}
+            Đang giữ ghế {bookedSeats(heldBooking)}.{' '}
             <Link to={`/bookings/${heldBooking.id}`} className="font-semibold text-foreground hover:text-primary">
               Xem đơn
             </Link>

@@ -140,7 +140,8 @@ public class BookingServiceImpl implements BookingService {
         var previous = bookingRepository.findAllByCustomerIdAndShowtimeIdAndStatus(
                 customerId, showtime.id(), BookingStatus.PENDING);
         if (!previous.isEmpty()) {
-            releaseHolds(previous, BookingStatus.CANCELLED);
+            previous.forEach(booking -> booking.setStatus(BookingStatus.CANCELLED));
+            releaseSeats(previous);
         }
 
         Map<UUID, ShowtimeSeat> existing = showtimeSeatRepository.findForUpdate(showtime.id(), request.seatIds())
@@ -194,7 +195,9 @@ public class BookingServiceImpl implements BookingService {
             }
             throw e;
         }
-        return bookingMapper.toResponse(booking, bookingSeats, List.of(), List.of());
+        List<BookingProduct> products = previous.isEmpty() ? List.of()
+                : bookingExtraService.move(previous.getFirst().getId(), booking);
+        return bookingMapper.toResponse(booking, bookingSeats, products, List.of());
     }
 
     @Override
@@ -374,10 +377,14 @@ public class BookingServiceImpl implements BookingService {
         return booking;
     }
 
-    // releaseHeld clear context nên gọi cuối
+    // releaseSeats clear context nên gọi cuối
     private void releaseHolds(List<Booking> bookings, BookingStatus status) {
         bookings.forEach(booking -> booking.setStatus(status));
         bookingExtraService.release(bookings);
+        releaseSeats(bookings);
+    }
+
+    private void releaseSeats(List<Booking> bookings) {
         showtimeSeatRepository.releaseHeld(bookings.stream().map(Booking::getId).toList());
     }
 

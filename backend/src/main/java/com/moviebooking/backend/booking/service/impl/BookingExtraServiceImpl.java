@@ -73,12 +73,7 @@ public class BookingExtraServiceImpl implements BookingExtraService {
         bookingProductRepository.deleteAll(List.copyOf(previous.values()));
         bookingProductRepository.saveAll(kept);
 
-        booking.setSubtotal(seatTotal.add(total(kept)));
-        Coupon coupon = booking.getCoupon();
-        if (coupon != null && booking.getSubtotal().compareTo(coupon.getMinOrderAmount()) < 0) {
-            removeCoupon(booking);
-        }
-        updateTotal(booking);
+        updateSubtotal(booking, seatTotal.add(total(kept)));
     }
 
     @Override
@@ -117,6 +112,28 @@ public class BookingExtraServiceImpl implements BookingExtraService {
 
         releaseCoupons(bookings.stream().map(Booking::getCoupon).filter(Objects::nonNull)
                 .collect(Collectors.groupingBy(Coupon::getId, Collectors.summingInt(coupon -> 1))));
+    }
+
+    @Override
+    public List<BookingProduct> move(UUID fromId, Booking to) {
+        Booking from = bookingRepository.findById(fromId)
+                .orElseThrow(() -> new AppException(ErrorCode.BOOKING_NOT_FOUND));
+        List<BookingProduct> lines = bookingProductRepository.findAllByBookingIds(List.of(fromId));
+        lines.forEach(line -> line.setBooking(to));
+        to.setCoupon(from.getCoupon());
+        from.setCoupon(null);
+        updateSubtotal(from, from.getSubtotal().subtract(total(lines)));
+        updateSubtotal(to, to.getSubtotal().add(total(lines)));
+        return lines;
+    }
+
+    private void updateSubtotal(Booking booking, BigDecimal subtotal) {
+        booking.setSubtotal(subtotal);
+        Coupon coupon = booking.getCoupon();
+        if (coupon != null && subtotal.compareTo(coupon.getMinOrderAmount()) < 0) {
+            removeCoupon(booking);
+        }
+        updateTotal(booking);
     }
 
     private void removeCoupon(Booking booking) {

@@ -1,11 +1,11 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
-import { toast } from 'sonner'
 import FormError from '../components/FormError.tsx'
 import QueryContent from '../components/QueryContent.tsx'
 import { Button } from '../components/ui/button.tsx'
 import { bookingQuery, saveBookingProducts, seatPath, ticketTotal } from '../features/booking/bookingApi.ts'
+import { notifyLostCoupon } from '../features/booking/notifyLostCoupon.ts'
 import BookingHeader from '../features/booking/BookingHeader.tsx'
 import BookingSteps from '../features/booking/BookingSteps.tsx'
 import HoldTimer from '../features/booking/HoldTimer.tsx'
@@ -68,7 +68,7 @@ function ProductForm({ booking, products }: { booking: Booking; products: SalePr
   const save = useMutation({
     mutationFn: (chosen: Record<string, number>) => saveBookingProducts(booking.id, chosen),
     onSuccess: (saved) => {
-      if (booking.couponCode && !saved.couponCode) toast.info(`Đơn không còn đủ điều kiện dùng mã ${booking.couponCode}`)
+      notifyLostCoupon(booking, saved)
       navigate(bookingPath, { viewTransition: true })
     },
   })
