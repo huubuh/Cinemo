@@ -1,4 +1,4 @@
-import { formatMoney } from '../../lib/format.ts'
+import { formatMoney, formatNumber } from '../../lib/format.ts'
 import BookingCharges from './BookingCharges.tsx'
 import { BookingFact } from './BookingFact.tsx'
 import { bookedSeats, ticketTotal } from './bookingApi.ts'
@@ -14,6 +14,7 @@ export default function BookingSummary({ booking }: { booking: Booking }) {
         <BookingFact label="Tiền vé">{formatMoney(ticketTotal(booking))}</BookingFact>
       )}
       <BookingCharges booking={booking} />
+      {booking.pointsEarned > 0 && <BookingFact label="Điểm nhận được">+{formatNumber(booking.pointsEarned)}</BookingFact>}
     </dl>
   )
 }

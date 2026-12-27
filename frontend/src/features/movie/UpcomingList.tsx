@@ -6,11 +6,11 @@ import MoviePoster from './MoviePoster.tsx'
 import type { Movie } from './types.ts'
 import { usePosterTransition } from './usePosterTransition.ts'
 
-export default function UpcomingList({ movies }: { movies: Movie[] }) {
+export default function UpcomingList({ movies, itemClassName }: { movies: Movie[]; itemClassName?: string }) {
   return (
     <ul className="border-t border-border">
       {movies.map((movie) => (
-        <li key={movie.id}>
+        <li key={movie.id} className={itemClassName}>
           <UpcomingMovie movie={movie} />
         </li>
       ))}

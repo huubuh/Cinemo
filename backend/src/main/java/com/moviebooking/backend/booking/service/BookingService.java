@@ -18,7 +18,7 @@ public interface BookingService {
 
     BookingResponse create(UUID customerId, BookingRequest request);
 
-    PageResponse<BookingResponse> listMine(UUID customerId, int page, int size);
+    PageResponse<BookingResponse> listMine(UUID customerId, boolean upcoming, int page, int size);
 
     PageResponse<BookingSummaryResponse> list(String q, BookingStatus status, int page, int size);
 
@@ -40,4 +40,6 @@ public interface BookingService {
     BookingResponse confirmPaid(UUID id, BigDecimal paidAmount);
 
     void expireOverdue();
+
+    boolean hasWatched(UUID customerId, UUID movieId);
 }

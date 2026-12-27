@@ -24,11 +24,11 @@ export const seatMapQuery = (showtimeId: string) =>
     refetchInterval: POLL_INTERVAL,
   })
 
-export const bookingsQuery = (page = 0) =>
+export const bookingsQuery = (page = 0, past = false) =>
   queryOptions({
-    queryKey: ['me', 'bookings', page],
+    queryKey: ['me', 'bookings', past, page],
     queryFn: ({ signal }) =>
-      apiGet<Page<Booking>>('/bookings/me', { auth: true, params: { page, size: 10 }, signal }),
+      apiGet<Page<Booking>>('/bookings/me', { auth: true, params: { page, size: 10, upcoming: String(!past) }, signal }),
     staleTime: 0,
   })
 

@@ -1,10 +1,14 @@
 package com.moviebooking.backend.booking.service.impl;
 
+import com.moviebooking.backend.auth.service.UserService;
 import com.moviebooking.backend.booking.dto.request.ActiveStatusRequest;
 import com.moviebooking.backend.booking.dto.request.GiftRequest;
+import com.moviebooking.backend.booking.dto.response.GiftRedemptionResponse;
 import com.moviebooking.backend.booking.dto.response.GiftResponse;
 import com.moviebooking.backend.booking.mapper.GiftMapper;
 import com.moviebooking.backend.booking.model.Gift;
+import com.moviebooking.backend.booking.model.GiftRedemption;
+import com.moviebooking.backend.booking.repository.GiftRedemptionRepository;
 import com.moviebooking.backend.booking.repository.GiftRepository;
 import com.moviebooking.backend.booking.service.GiftService;
 import com.moviebooking.backend.common.exception.AppException;
@@ -22,13 +26,47 @@ import java.util.UUID;
 @Transactional(readOnly = true)
 public class GiftServiceImpl implements GiftService {
 
+    private static final Sort CHEAPEST_FIRST = Sort.by("pointsRequired", "name", "id");
+
     private final GiftRepository giftRepository;
+    private final GiftRedemptionRepository giftRedemptionRepository;
+    private final UserService userService;
     private final GiftMapper giftMapper;
 
     @Override
     public List<GiftResponse> list() {
-        return giftRepository.findAll(Sort.by("pointsRequired", "name", "id")).stream()
+        return giftRepository.findAll(CHEAPEST_FIRST).stream()
                 .map(giftMapper::toResponse).toList();
+    }
+
+    @Override
+    public List<GiftResponse> listActive() {
+        return giftRepository.findAllByActiveTrue(CHEAPEST_FIRST).stream()
+                .map(giftMapper::toResponse).toList();
+    }
+
+    @Override
+    @Transactional
+    public GiftRedemptionResponse redeem(UUID id, UUID userId) {
+        Gift gift = giftRepository.findForUpdate(id)
+                .orElseThrow(() -> new AppException(ErrorCode.GIFT_NOT_FOUND));
+        if (!gift.isActive() || gift.getStockQuantity() == 0) {
+            throw new AppException(ErrorCode.GIFT_UNAVAILABLE);
+        }
+        userService.changePoints(userId, -gift.getPointsRequired());
+        gift.setStockQuantity(gift.getStockQuantity() - 1);
+        GiftRedemption redemption = new GiftRedemption();
+        redemption.setUserId(userId);
+        redemption.setGift(gift);
+        redemption.setQuantity(1);
+        redemption.setPointsSpent(gift.getPointsRequired());
+        return giftMapper.toRedemptionResponse(giftRedemptionRepository.save(redemption));
+    }
+
+    @Override
+    public List<GiftRedemptionResponse> listRedemptions(UUID userId) {
+        return giftRedemptionRepository.findAllByUserIdOrderByCreatedAtDesc(userId).stream()
+                .map(giftMapper::toRedemptionResponse).toList();
     }
 
     @Override

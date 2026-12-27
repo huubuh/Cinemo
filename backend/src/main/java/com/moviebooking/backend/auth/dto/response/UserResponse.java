@@ -9,5 +9,6 @@ public record UserResponse(
         String fullName,
         String phone,
         Role role,
-        int loyaltyPoints
+        int loyaltyPoints,
+        boolean hasPassword
 ) {}

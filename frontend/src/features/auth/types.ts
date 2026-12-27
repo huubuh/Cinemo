@@ -7,6 +7,7 @@ export interface User {
   phone: string | null
   role: Role
   loyaltyPoints: number
+  hasPassword: boolean
 }
 
 export interface Account {

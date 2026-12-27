@@ -41,6 +41,7 @@ export interface Booking {
   subtotal: number
   discountAmount: number
   totalAmount: number
+  pointsEarned: number
   expiresAt: string
   confirmedAt: string | null
   createdAt: string

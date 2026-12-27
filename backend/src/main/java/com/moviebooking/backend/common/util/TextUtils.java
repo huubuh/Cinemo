@@ -17,6 +17,11 @@ public final class TextUtils {
         return stripped.isEmpty() ? null : Normalizer.normalize(stripped, Normalizer.Form.NFC);
     }
 
+    public static String toKeyword(String q) {
+        String stripped = stripToNull(q);
+        return stripped == null ? "" : stripped.toLowerCase(Locale.ROOT);
+    }
+
     public static String removeVietnameseAccents(String value) {
         String normalized = Normalizer.normalize(value.toLowerCase(Locale.ROOT), Normalizer.Form.NFD);
         return COMBINING_MARKS.matcher(normalized).replaceAll("").replace('đ', 'd');

@@ -1,5 +1,6 @@
 package com.moviebooking.backend.booking.service.impl;
 
+import com.moviebooking.backend.auth.service.UserService;
 import com.moviebooking.backend.booking.dto.request.BookingCouponRequest;
 import com.moviebooking.backend.booking.dto.request.BookingProductsRequest;
 import com.moviebooking.backend.booking.dto.request.BookingRequest;
@@ -33,6 +34,7 @@ import com.moviebooking.backend.common.exception.ErrorCode;
 import com.moviebooking.backend.common.util.DbUtils;
 import com.moviebooking.backend.common.util.TextUtils;
 import com.moviebooking.backend.common.util.TimeUtils;
+import com.moviebooking.backend.movie.dto.event.ReviewSavingEvent;
 import com.moviebooking.backend.showtime.dto.event.ShowtimeCancelledEvent;
 import com.moviebooking.backend.showtime.dto.response.SeatPriceResponse;
 import com.moviebooking.backend.showtime.dto.response.ShowtimeResponse;
@@ -43,7 +45,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -58,7 +59,6 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -75,6 +75,8 @@ public class BookingServiceImpl implements BookingService {
 
     private static final Duration HOLD_TIME = Duration.ofMinutes(10);
     private static final int EXPIRE_BATCH = 200;
+    // 10.000đ được 1 điểm
+    private static final BigDecimal AMOUNT_PER_POINT = BigDecimal.valueOf(10_000);
     private static final String CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final Comparator<SeatResponse> SEAT_ORDER =
@@ -94,6 +96,7 @@ public class BookingServiceImpl implements BookingService {
     private final RoomService roomService;
     private final BookingProductRepository bookingProductRepository;
     private final BookingExtraService bookingExtraService;
+    private final UserService userService;
 
     @Override
     public SeatMapResponse getSeatMap(UUID showtimeId) {
@@ -195,16 +198,17 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
-    public PageResponse<BookingResponse> listMine(UUID customerId, int page, int size) {
-        var bookings = bookingRepository.findAllByCustomerId(customerId,
-                PageRequest.of(page, size, Sort.by(Sort.Order.desc("createdAt"), Sort.Order.asc("id"))));
+    public PageResponse<BookingResponse> listMine(UUID customerId, boolean upcoming, int page, int size) {
+        Instant now = Instant.now();
+        var pageable = PageRequest.of(page, size);
+        var bookings = upcoming ? bookingRepository.findUpcoming(customerId, now, pageable)
+                : bookingRepository.findPast(customerId, now, pageable);
         return PageResponse.of(bookings, toResponses(bookings.getContent()));
     }
 
     @Override
     public PageResponse<BookingSummaryResponse> list(String q, BookingStatus status, int page, int size) {
-        String keyword = Objects.requireNonNullElse(TextUtils.stripToNull(q), "").toLowerCase(Locale.ROOT);
-        var bookings = bookingRepository.search(keyword, status, PageRequest.of(page, size));
+        var bookings = bookingRepository.search(TextUtils.toKeyword(q), status, PageRequest.of(page, size));
         return PageResponse.of(bookings, bookings.getContent());
     }
 
@@ -308,6 +312,11 @@ public class BookingServiceImpl implements BookingService {
         ticketRepository.saveAll(tickets);
         booking.setStatus(BookingStatus.CONFIRMED);
         booking.setConfirmedAt(now);
+        int points = booking.getTotalAmount().divideToIntegralValue(AMOUNT_PER_POINT).intValue();
+        if (points > 0) {
+            booking.setPointsEarned(points);
+            userService.changePoints(booking.getCustomerId(), points);
+        }
         bookingRepository.flush();
         return toResponse(booking, bookingSeats, bookingProductRepository.findAllByBookingIds(List.of(id)), tickets);
     }
@@ -321,6 +330,18 @@ public class BookingServiceImpl implements BookingService {
         }
         releaseHolds(overdue, BookingStatus.EXPIRED);
         log.info("Expired {} pending bookings", overdue.size());
+    }
+
+    @Override
+    public boolean hasWatched(UUID customerId, UUID movieId) {
+        return bookingRepository.hasWatched(customerId, movieId, Instant.now());
+    }
+
+    @EventListener
+    public void onReviewSaving(ReviewSavingEvent event) {
+        if (!hasWatched(event.userId(), event.movieId())) {
+            throw new AppException(ErrorCode.MOVIE_NOT_WATCHED);
+        }
     }
 
     @EventListener

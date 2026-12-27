@@ -1,4 +1,4 @@
-import type { MouseEventHandler } from 'react'
+import type { ComponentProps, MouseEventHandler } from 'react'
 import {
   AlertDialogAction,
   AlertDialogCancel,
@@ -13,6 +13,7 @@ interface ConfirmContentProps {
   description?: string
   keepLabel?: string
   label: string
+  variant?: ComponentProps<typeof Button>['variant']
   onConfirm: MouseEventHandler
 }
 
@@ -21,6 +22,7 @@ export default function ConfirmContent({
   description,
   keepLabel = 'Giữ lại',
   label,
+  variant = 'destructive',
   onConfirm,
 }: ConfirmContentProps) {
   return (
@@ -32,7 +34,7 @@ export default function ConfirmContent({
           <Button variant="outline">{keepLabel}</Button>
         </AlertDialogCancel>
         <AlertDialogAction asChild>
-          <Button variant="destructive" onClick={onConfirm}>
+          <Button variant={variant} onClick={onConfirm}>
             {label}
           </Button>
         </AlertDialogAction>

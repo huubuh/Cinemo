@@ -51,6 +51,7 @@ const router = createBrowserRouter([
       { path: '/cinemas/:id', lazy: page(() => import('./pages/CinemaDetailPage.tsx')) },
       { path: '/promotions', lazy: page(() => import('./pages/PromotionsPage.tsx')) },
       { path: '/promotions/:id', lazy: page(() => import('./pages/PromotionDetailPage.tsx')) },
+      { path: '/gifts', lazy: page(() => import('./pages/GiftsPage.tsx')) },
       { path: '/forgot-password', lazy: page(() => import('./pages/ForgotPasswordPage.tsx')) },
       { path: '/reset-password', lazy: page(() => import('./pages/ResetPasswordPage.tsx')) },
       {
@@ -121,6 +122,7 @@ const router = createBrowserRouter([
               { path: 'coupons', lazy: page(() => import('./pages/admin/CouponsPage.tsx')) },
               { path: 'gifts', lazy: page(() => import('./pages/admin/GiftsPage.tsx')) },
               { path: 'bookings', lazy: page(() => import('./pages/admin/BookingsPage.tsx')) },
+              { path: 'reviews', lazy: page(() => import('./pages/admin/ReviewsPage.tsx')) },
               { path: 'accounts', lazy: page(() => import('./pages/admin/AccountsPage.tsx')) },
               { path: '*', element: <NotFoundPage /> },
             ],

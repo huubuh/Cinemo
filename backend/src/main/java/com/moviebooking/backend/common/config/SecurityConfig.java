@@ -43,7 +43,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/movies", "/movies/*", "/categories", "/categories/*",
                                 "/cinemas", "/cinemas/*", "/cinemas/*/rooms", "/cinemas/*/products", "/rooms/*/layout",
                                 "/showtimes", "/showtimes/*", "/showtimes/*/prices", "/showtimes/*/seats",
-                                "/promotions", "/promotions/*").permitAll()
+                                "/promotions", "/promotions/*", "/movies/*/reviews", "/gifts").permitAll()
+                        .requestMatchers("/movies/*/reviews/me").authenticated()
                         .requestMatchers("/movies", "/movies/**", "/categories", "/categories/**",
                                 "/cinemas", "/cinemas/**", "/rooms/**", "/showtimes", "/showtimes/**",
                                 "/ticket-prices", "/ticket-prices/**").hasRole("ADMIN")

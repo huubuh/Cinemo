@@ -44,10 +44,16 @@ public class BookingController {
     @GetMapping("/me")
     public ApiResponse<PageResponse<BookingResponse>> listMine(
             @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(defaultValue = "true") boolean upcoming,
             @RequestParam(defaultValue = "0") @Min(0) @Max(10000) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         return ApiResponse.<PageResponse<BookingResponse>>builder()
-                .result(bookingService.listMine(userId(jwt), page, size)).build();
+                .result(bookingService.listMine(userId(jwt), upcoming, page, size)).build();
+    }
+
+    @GetMapping("/me/watched")
+    public ApiResponse<Boolean> hasWatched(@AuthenticationPrincipal Jwt jwt, @RequestParam UUID movieId) {
+        return ApiResponse.<Boolean>builder().result(bookingService.hasWatched(userId(jwt), movieId)).build();
     }
 
     @GetMapping("/{id}")
