@@ -5,6 +5,7 @@ import com.moviebooking.backend.common.model.BaseEntity;
 
 import com.moviebooking.backend.payment.model.enums.PaymentMethod;
 import com.moviebooking.backend.payment.model.enums.PaymentStatus;
+import com.moviebooking.backend.payment.model.enums.RefundStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,7 +15,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "payments")
+@Table(name = "payments", indexes = @Index(name = "idx_payment_booking", columnList = "booking_id"))
 @Getter
 @Setter
 @NoArgsConstructor
@@ -37,4 +38,11 @@ public class Payment extends BaseEntity {
     @Column(unique = true)
     private String transactionReference;
     private Instant paidAt;
+    // null: không phải hoàn tiền
+    @Enumerated(EnumType.STRING)
+    @Column(length = 30)
+    private RefundStatus refundStatus;
+    @Column(length = 10)
+    private String refundErrorCode;
+    private Instant refundedAt;
 }

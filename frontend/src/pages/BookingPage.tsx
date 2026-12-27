@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import BackLink from '../components/BackLink.tsx'
 import ErrorMessage from '../components/ErrorMessage.tsx'
 import { Button } from '../components/ui/button.tsx'
-import { bookingQuery, seatPath } from '../features/booking/bookingApi.ts'
+import { bookingQuery, canCancelTicket, seatPath } from '../features/booking/bookingApi.ts'
 import BookingHeader from '../features/booking/BookingHeader.tsx'
 import BookingSteps from '../features/booking/BookingSteps.tsx'
 import BookingSummary from '../features/booking/BookingSummary.tsx'
@@ -16,6 +16,7 @@ import type { Booking } from '../features/booking/types.ts'
 import { saleProductsQuery } from '../features/cinema/cinemaApi.ts'
 import PayButton from '../features/payment/PayButton.tsx'
 import { type PaymentResult, readVnpayResult } from '../features/payment/paymentApi.ts'
+import RefundFacts from '../features/payment/RefundFacts.tsx'
 import ReviewButton from '../features/review/ReviewButton.tsx'
 import ShowtimeInfo, { ShowtimeInfoSkeleton } from '../features/showtime/ShowtimeInfo.tsx'
 import { schedulePath } from '../features/showtime/schedulePath.ts'
@@ -93,7 +94,7 @@ function BookingContent({ booking, payment }: { booking: Booking; payment: Payme
             Đang xác nhận thanh toán…
           </p>
         )}
-        {(expired || cancelled) && payment.paid && <p>Nếu đã bị trừ tiền, hãy liên hệ rạp kèm mã đơn</p>}
+        {(expired || cancelled) && <RefundFacts bookingId={booking.id} paid={payment.paid} />}
         {pending && !payment.paid && (
           <>
             <CouponField booking={booking} />
@@ -110,6 +111,7 @@ function BookingContent({ booking, payment }: { booking: Booking; payment: Payme
             </div>
           </>
         )}
+        {showtime && canCancelTicket(booking, showtime.startsAt) && <CancelBooking booking={booking} />}
         {watched && <ReviewButton movieId={movie.id} />}
         {(expired || cancelled) && canRebook && (
           <Button asChild size="lg">

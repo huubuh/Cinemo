@@ -12,4 +12,7 @@ public interface UserService {
 
     // Số âm là tiêu điểm
     void changePoints(UUID id, int change);
+
+    // Khách có thể đã tiêu bớt điểm
+    void takeBackPoints(UUID id, int points);
 }

@@ -34,8 +34,6 @@ public interface BookingService {
 
     BookingResponse confirmFree(UUID id, UUID customerId);
 
-    BookingResponse confirm(UUID id);
-
     // Tổng tiền có thể đổi lúc đang trả tiền
     BookingResponse confirmPaid(UUID id, BigDecimal paidAmount);
 

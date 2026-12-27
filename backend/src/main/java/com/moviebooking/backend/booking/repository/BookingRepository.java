@@ -15,6 +15,7 @@ import org.springframework.data.jpa.repository.QueryHints;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -29,7 +30,7 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
     List<Booking> findAllByCustomerIdAndShowtimeIdAndStatus(UUID customerId, UUID showtimeId, BookingStatus status);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    List<Booking> findAllByShowtimeIdAndStatus(UUID showtimeId, BookingStatus status);
+    List<Booking> findAllByShowtimeIdAndStatusIn(UUID showtimeId, Collection<BookingStatus> statuses);
 
     // Mỗi lúc chỉ một đơn giữ ghế cho cùng khách và suất
     @Query(value = "select count(*) from (select pg_advisory_xact_lock(hashtextextended(:key, 0))) l",

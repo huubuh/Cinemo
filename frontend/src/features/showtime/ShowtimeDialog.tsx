@@ -58,10 +58,10 @@ export default function ShowtimeDialog({ showtime, movie, onClose }: ShowtimeDia
   )
 }
 
-const UNKNOWN_NOTE = 'Đơn đang giữ ghế sẽ bị hủy theo. Vé đã bán không tự hoàn tiền.'
+const UNKNOWN_NOTE = 'Đơn đang giữ ghế sẽ bị hủy theo. Vé đã bán sẽ được hoàn tiền.'
 
 function cancelNote(sold: number, held: number) {
-  return [sold > 0 && `${sold} vé đã bán không tự hoàn tiền.`, held > 0 && `${held} ghế đang giữ sẽ bị nhả.`]
+  return [sold > 0 && `${sold} vé đã bán sẽ được hoàn tiền.`, held > 0 && `${held} ghế đang giữ sẽ bị nhả.`]
     .filter(Boolean)
     .join(' ')
 }
