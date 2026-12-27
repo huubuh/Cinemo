@@ -50,7 +50,7 @@ export default function MovieHero({ movies, scheduleId }: { movies: Movie[]; sch
               <span>{categoryNames(movie)}</span>
               <span>{formatDuration(movie.durationMinutes)}</span>
             </p>
-            {movie.description && <p className="max-w-[52ch] lg:text-lg/normal">{movie.description}</p>}
+            {movie.description && <p className="max-w-[52ch] max-sm:line-clamp-3 lg:text-lg/normal">{movie.description}</p>}
             <Button asChild>
               <Link to={{ pathname: `/movies/${movie.id}`, hash: scheduleId }}>Đặt vé</Link>
             </Button>

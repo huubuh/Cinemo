@@ -3,11 +3,11 @@ import type { Movie } from './types.ts'
 
 const GRID = 'grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4'
 
-export default function MovieGrid({ movies }: { movies: Movie[] }) {
+export default function MovieGrid({ movies, itemClassName }: { movies: Movie[]; itemClassName?: string }) {
   return (
     <ul className={GRID}>
       {movies.map((movie) => (
-        <li key={movie.id}>
+        <li key={movie.id} className={itemClassName}>
           <MovieCard movie={movie} />
         </li>
       ))}

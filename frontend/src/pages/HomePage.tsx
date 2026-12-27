@@ -8,6 +8,8 @@ import { SCHEDULE_ID } from '../features/showtime/schedulePath.ts'
 
 const HERO_SIZE = 5
 const SECTION_SIZE = 8
+// Điện thoại chỉ hiện 4 phim
+const ITEM_CLASS = 'max-sm:nth-[n+5]:hidden'
 
 export default function HomePage() {
   const nowShowing = useQuery(moviesQuery({ status: NOW_SHOWING, size: SECTION_SIZE }))
@@ -25,14 +27,14 @@ export default function HomePage() {
           moreLink="/movies"
           emptyText="Chưa có phim đang chiếu"
           query={nowShowing}
-          renderMovies={(movies) => <MovieGrid movies={movies} />}
+          renderMovies={(movies) => <MovieGrid movies={movies} itemClassName={ITEM_CLASS} />}
         />
         <MovieSection
           title="Phim sắp chiếu"
           moreLink={`/movies?status=${UPCOMING}`}
           emptyText="Chưa có phim sắp chiếu"
           query={upcoming}
-          renderMovies={(movies) => <UpcomingList movies={movies} />}
+          renderMovies={(movies) => <UpcomingList movies={movies} itemClassName={ITEM_CLASS} />}
         />
       </div>
     </>
