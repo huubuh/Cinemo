@@ -1,6 +1,7 @@
 package com.moviebooking.backend.booking.service.impl;
 
 import com.moviebooking.backend.auth.service.UserService;
+import com.moviebooking.backend.booking.dto.event.BookingConfirmedEvent;
 import com.moviebooking.backend.booking.dto.event.BookingsCancelledEvent;
 import com.moviebooking.backend.booking.dto.request.BookingCouponRequest;
 import com.moviebooking.backend.booking.dto.request.BookingProductsRequest;
@@ -327,6 +328,7 @@ public class BookingServiceImpl implements BookingService {
             userService.changePoints(booking.getCustomerId(), points);
         }
         bookingRepository.flush();
+        eventPublisher.publishEvent(new BookingConfirmedEvent(id, booking.getCustomerId()));
         return toResponse(booking, bookingSeats, bookingProductRepository.findAllByBookingIds(List.of(id)), tickets);
     }
 
