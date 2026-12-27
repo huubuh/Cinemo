@@ -44,8 +44,28 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
             """)
     long countCouponUses(@Param("couponId") UUID couponId, @Param("customerId") UUID customerId);
 
+    // Đơn đang giữ ghế xếp trước
     @EntityGraph(attributePaths = "coupon")
-    Page<Booking> findAllByCustomerId(UUID customerId, Pageable pageable);
+    @Query("""
+            select b from Booking b join b.showtime s
+            where b.customerId = :customerId and s.endsAt > :now
+              and b.status in (com.moviebooking.backend.booking.model.enums.BookingStatus.PENDING,
+                               com.moviebooking.backend.booking.model.enums.BookingStatus.CONFIRMED)
+            order by case when b.status = com.moviebooking.backend.booking.model.enums.BookingStatus.PENDING then 0 else 1 end,
+                     s.startsAt, b.createdAt desc, b.id
+            """)
+    Page<Booking> findUpcoming(@Param("customerId") UUID customerId, @Param("now") Instant now, Pageable pageable);
+
+    @EntityGraph(attributePaths = "coupon")
+    @Query("""
+            select b from Booking b left join b.showtime s
+            where b.customerId = :customerId
+              and (s is null or s.endsAt <= :now
+                   or b.status not in (com.moviebooking.backend.booking.model.enums.BookingStatus.PENDING,
+                                       com.moviebooking.backend.booking.model.enums.BookingStatus.CONFIRMED))
+            order by b.createdAt desc, b.id
+            """)
+    Page<Booking> findPast(@Param("customerId") UUID customerId, @Param("now") Instant now, Pageable pageable);
 
     // Đơn quầy có thể thiếu khách, suất
     @Query("""

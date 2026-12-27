@@ -44,7 +44,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -199,9 +198,11 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
-    public PageResponse<BookingResponse> listMine(UUID customerId, int page, int size) {
-        var bookings = bookingRepository.findAllByCustomerId(customerId,
-                PageRequest.of(page, size, Sort.by(Sort.Order.desc("createdAt"), Sort.Order.asc("id"))));
+    public PageResponse<BookingResponse> listMine(UUID customerId, boolean upcoming, int page, int size) {
+        Instant now = Instant.now();
+        var pageable = PageRequest.of(page, size);
+        var bookings = upcoming ? bookingRepository.findUpcoming(customerId, now, pageable)
+                : bookingRepository.findPast(customerId, now, pageable);
         return PageResponse.of(bookings, toResponses(bookings.getContent()));
     }
 
