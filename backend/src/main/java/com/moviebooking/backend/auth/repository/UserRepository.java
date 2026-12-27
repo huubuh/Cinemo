@@ -22,4 +22,12 @@ public interface UserRepository extends JpaRepository<User, UUID>, JpaSpecificat
             where u.id = :id and u.loyaltyPoints + :change >= 0
             """)
     int changePoints(@Param("id") UUID id, @Param("change") int change);
+
+    @Modifying
+    @Query("""
+            update User u set u.version = u.version + 1,
+                u.loyaltyPoints = greatest(u.loyaltyPoints - :points, 0)
+            where u.id = :id
+            """)
+    void takeBackPoints(@Param("id") UUID id, @Param("points") int points);
 }

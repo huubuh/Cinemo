@@ -32,7 +32,6 @@ public interface ShowtimeSeatRepository extends JpaRepository<ShowtimeSeat, UUID
             update versioned ShowtimeSeat s
             set s.status = com.moviebooking.backend.booking.model.enums.ShowtimeSeatStatus.AVAILABLE, s.heldByBooking = null
             where s.heldByBooking.id in :bookingIds
-              and s.status = com.moviebooking.backend.booking.model.enums.ShowtimeSeatStatus.HELD
             """)
-    int releaseHeld(@Param("bookingIds") Collection<UUID> bookingIds);
+    int release(@Param("bookingIds") Collection<UUID> bookingIds);
 }

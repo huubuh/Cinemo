@@ -3,6 +3,7 @@ package com.moviebooking.backend.payment.controller;
 import com.moviebooking.backend.common.dto.response.ApiResponse;
 import com.moviebooking.backend.payment.dto.request.VnpayPaymentRequest;
 import com.moviebooking.backend.payment.dto.response.PaymentUrlResponse;
+import com.moviebooking.backend.payment.dto.response.RefundResponse;
 import com.moviebooking.backend.payment.dto.response.VnpayIpnResponse;
 import com.moviebooking.backend.payment.service.PaymentService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -37,6 +39,13 @@ public class PaymentController {
         return ApiResponse.<PaymentUrlResponse>builder()
                 .result(paymentService.createVnpayUrl(request.bookingId(), UUID.fromString(jwt.getSubject()),
                         http.getRemoteAddr())).build();
+    }
+
+    @GetMapping("/refunds")
+    public ApiResponse<List<RefundResponse>> listMyRefunds(@AuthenticationPrincipal Jwt jwt,
+                                                           @RequestParam UUID bookingId) {
+        return ApiResponse.<List<RefundResponse>>builder()
+                .result(paymentService.listMyRefunds(bookingId, UUID.fromString(jwt.getSubject()))).build();
     }
 
     @GetMapping("/ipn")

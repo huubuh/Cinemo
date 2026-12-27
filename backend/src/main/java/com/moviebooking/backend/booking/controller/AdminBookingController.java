@@ -12,7 +12,6 @@ import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -39,11 +38,5 @@ public class AdminBookingController {
     @GetMapping("/{id}")
     public ApiResponse<BookingResponse> getById(@PathVariable UUID id) {
         return ApiResponse.<BookingResponse>builder().result(bookingService.getById(id)).build();
-    }
-
-    // Tạm xác nhận tay cho đến khi có module payment
-    @PostMapping("/{id}/confirm")
-    public ApiResponse<BookingResponse> confirm(@PathVariable UUID id) {
-        return ApiResponse.<BookingResponse>builder().result(bookingService.confirm(id)).build();
     }
 }

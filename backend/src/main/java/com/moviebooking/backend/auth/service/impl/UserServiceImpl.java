@@ -54,4 +54,10 @@ public class UserServiceImpl implements UserService {
             throw new AppException(ErrorCode.NOT_ENOUGH_POINTS);
         }
     }
+
+    @Override
+    @Transactional
+    public void takeBackPoints(UUID id, int points) {
+        userRepository.takeBackPoints(id, points);
+    }
 }

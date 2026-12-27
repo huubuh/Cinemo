@@ -76,9 +76,11 @@ public enum ErrorCode {
     PAYMENT_REQUIRED(1519, "Đơn cần được thanh toán", HttpStatus.CONFLICT),
     GIFT_UNAVAILABLE(1520, "Quà vừa hết, vui lòng chọn quà khác", HttpStatus.CONFLICT),
     MOVIE_NOT_WATCHED(1521, "Chỉ đánh giá được phim bạn đã xem tại Cinemo", HttpStatus.CONFLICT),
+    CANCEL_TOO_LATE(1522, "Chỉ hủy được vé trước giờ chiếu ít nhất 2 giờ", HttpStatus.CONFLICT),
 
     PAYMENT_UNAVAILABLE(1601, "Thanh toán online tạm thời chưa khả dụng", HttpStatus.SERVICE_UNAVAILABLE),
-    PAYMENT_AMOUNT_MISMATCH(1602, "Số tiền thanh toán không khớp với đơn", HttpStatus.CONFLICT);
+    PAYMENT_AMOUNT_MISMATCH(1602, "Số tiền thanh toán không khớp với đơn", HttpStatus.CONFLICT),
+    REFUND_NOT_FAILED(1603, "Khoản hoàn tiền này không còn bị lỗi", HttpStatus.CONFLICT);
 
     private final int code;
     private final String message;

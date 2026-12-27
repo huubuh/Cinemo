@@ -11,6 +11,11 @@ spring:
     hibernate:
       ddl-auto: update
     open-in-view: false
+  task:
+    scheduling:
+      pool:
+        # VNPAY chậm không chặn job khác
+        size: 2
   mail:
     host: smtp.gmail.com
     port: 587
@@ -48,3 +53,4 @@ vnpay:
   hash-secret: ${VNPAY_HASH_SECRET:}
   pay-url: ${VNPAY_PAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
   return-url: ${VNPAY_RETURN_URL:http://localhost:5173/bookings}
+  refund-url: ${VNPAY_REFUND_URL:https://sandbox.vnpayment.vn/merchant_webapi/api/transaction}
