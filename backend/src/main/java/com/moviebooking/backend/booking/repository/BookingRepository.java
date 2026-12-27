@@ -67,6 +67,13 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
             """)
     Page<Booking> findPast(@Param("customerId") UUID customerId, @Param("now") Instant now, Pageable pageable);
 
+    @Query("""
+            select count(b) > 0 from Booking b join b.showtime s
+            where b.customerId = :customerId and s.movieId = :movieId and s.endsAt <= :now
+              and b.status = com.moviebooking.backend.booking.model.enums.BookingStatus.CONFIRMED
+            """)
+    boolean hasWatched(@Param("customerId") UUID customerId, @Param("movieId") UUID movieId, @Param("now") Instant now);
+
     // Đơn quầy có thể thiếu khách, suất
     @Query("""
             select new com.moviebooking.backend.booking.dto.response.BookingSummaryResponse(

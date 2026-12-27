@@ -8,6 +8,10 @@ const numberFormat = new Intl.NumberFormat('vi-VN')
 
 export const formatNumber = (value: number) => numberFormat.format(value)
 
+const ratingFormat = new Intl.NumberFormat('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+
+export const formatRating = (value: number) => ratingFormat.format(value)
+
 export function formatDuration(minutes: number) {
   return `${minutes} phút`
 }

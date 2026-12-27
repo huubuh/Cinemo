@@ -16,6 +16,7 @@ import type { Booking } from '../features/booking/types.ts'
 import { saleProductsQuery } from '../features/cinema/cinemaApi.ts'
 import PayButton from '../features/payment/PayButton.tsx'
 import { type PaymentResult, readVnpayResult } from '../features/payment/paymentApi.ts'
+import ReviewButton from '../features/review/ReviewButton.tsx'
 import ShowtimeInfo, { ShowtimeInfoSkeleton } from '../features/showtime/ShowtimeInfo.tsx'
 import { schedulePath } from '../features/showtime/schedulePath.ts'
 import { showtimeQuery } from '../features/showtime/showtimeApi.ts'
@@ -64,6 +65,7 @@ function BookingContent({ booking, payment }: { booking: Booking; payment: Payme
   const expired = booking.status === 'EXPIRED' || (booking.status === 'PENDING' && secondsLeft === 0)
 
   const cancelled = booking.status === 'CANCELLED'
+  const watched = booking.status === 'CONFIRMED' && movie && showtime && Date.parse(showtime.endsAt) <= Date.now()
   const canRebook = showtime && Date.parse(showtime.startsAt) > Date.now()
 
   return (
@@ -108,6 +110,7 @@ function BookingContent({ booking, payment }: { booking: Booking; payment: Payme
             </div>
           </>
         )}
+        {watched && <ReviewButton movieId={movie.id} />}
         {(expired || cancelled) && canRebook && (
           <Button asChild size="lg">
             <Link to={expired ? seatPath(booking) : `/showtimes/${booking.showtimeId}`}>Chọn lại ghế</Link>

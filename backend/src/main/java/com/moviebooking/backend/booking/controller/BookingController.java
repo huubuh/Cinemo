@@ -51,6 +51,11 @@ public class BookingController {
                 .result(bookingService.listMine(userId(jwt), upcoming, page, size)).build();
     }
 
+    @GetMapping("/me/watched")
+    public ApiResponse<Boolean> hasWatched(@AuthenticationPrincipal Jwt jwt, @RequestParam UUID movieId) {
+        return ApiResponse.<Boolean>builder().result(bookingService.hasWatched(userId(jwt), movieId)).build();
+    }
+
     @GetMapping("/{id}")
     public ApiResponse<BookingResponse> getById(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
         return ApiResponse.<BookingResponse>builder().result(bookingService.getMine(id, userId(jwt))).build();

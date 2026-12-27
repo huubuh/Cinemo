@@ -34,6 +34,7 @@ public enum ErrorCode {
     CATEGORY_EXISTED(1203, "Tên thể loại đã tồn tại", HttpStatus.CONFLICT),
     CATEGORY_IN_USE(1204, "Thể loại đang được phim sử dụng", HttpStatus.CONFLICT),
     INVALID_MOVIE_DATES(1205, "Ngày kết thúc phải từ ngày khởi chiếu trở đi", HttpStatus.BAD_REQUEST),
+    REVIEW_NOT_FOUND(1206, "Không tìm thấy đánh giá", HttpStatus.NOT_FOUND),
 
     CINEMA_NOT_FOUND(1301, "Không tìm thấy rạp", HttpStatus.NOT_FOUND),
     ROOM_NOT_FOUND(1302, "Không tìm thấy phòng chiếu", HttpStatus.NOT_FOUND),
@@ -74,6 +75,7 @@ public enum ErrorCode {
     COUPON_USED_UP(1518, "Bạn đã dùng hết lượt của mã này", HttpStatus.CONFLICT),
     PAYMENT_REQUIRED(1519, "Đơn cần được thanh toán", HttpStatus.CONFLICT),
     GIFT_UNAVAILABLE(1520, "Quà vừa hết, vui lòng chọn quà khác", HttpStatus.CONFLICT),
+    MOVIE_NOT_WATCHED(1521, "Chỉ đánh giá được phim bạn đã xem tại Cinemo", HttpStatus.CONFLICT),
 
     PAYMENT_UNAVAILABLE(1601, "Thanh toán online tạm thời chưa khả dụng", HttpStatus.SERVICE_UNAVAILABLE),
     PAYMENT_AMOUNT_MISMATCH(1602, "Số tiền thanh toán không khớp với đơn", HttpStatus.CONFLICT);

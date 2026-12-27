@@ -34,6 +34,7 @@ import com.moviebooking.backend.common.exception.ErrorCode;
 import com.moviebooking.backend.common.util.DbUtils;
 import com.moviebooking.backend.common.util.TextUtils;
 import com.moviebooking.backend.common.util.TimeUtils;
+import com.moviebooking.backend.movie.dto.event.ReviewSavingEvent;
 import com.moviebooking.backend.showtime.dto.event.ShowtimeCancelledEvent;
 import com.moviebooking.backend.showtime.dto.response.SeatPriceResponse;
 import com.moviebooking.backend.showtime.dto.response.ShowtimeResponse;
@@ -58,7 +59,6 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -208,8 +208,7 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public PageResponse<BookingSummaryResponse> list(String q, BookingStatus status, int page, int size) {
-        String keyword = Objects.requireNonNullElse(TextUtils.stripToNull(q), "").toLowerCase(Locale.ROOT);
-        var bookings = bookingRepository.search(keyword, status, PageRequest.of(page, size));
+        var bookings = bookingRepository.search(TextUtils.toKeyword(q), status, PageRequest.of(page, size));
         return PageResponse.of(bookings, bookings.getContent());
     }
 
@@ -331,6 +330,18 @@ public class BookingServiceImpl implements BookingService {
         }
         releaseHolds(overdue, BookingStatus.EXPIRED);
         log.info("Expired {} pending bookings", overdue.size());
+    }
+
+    @Override
+    public boolean hasWatched(UUID customerId, UUID movieId) {
+        return bookingRepository.hasWatched(customerId, movieId, Instant.now());
+    }
+
+    @EventListener
+    public void onReviewSaving(ReviewSavingEvent event) {
+        if (!hasWatched(event.userId(), event.movieId())) {
+            throw new AppException(ErrorCode.MOVIE_NOT_WATCHED);
+        }
     }
 
     @EventListener

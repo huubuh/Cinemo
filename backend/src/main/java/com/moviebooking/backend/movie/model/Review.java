@@ -9,14 +9,20 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
-@Table(name = "reviews", uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "movie_id"}))
+@Table(name = "reviews", uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "movie_id"}),
+        indexes = @Index(name = "idx_review_movie_created", columnList = "movie_id, created_at"))
 @Getter
 @Setter
 @NoArgsConstructor
 public class Review extends BaseEntity {
+    // Ghi qua cột ID, quan hệ chỉ để đọc
+    @Column(name = "user_id", nullable = false)
+    private UUID userId;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", insertable = false, updatable = false)
     private User user;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private Movie movie;

@@ -40,4 +40,6 @@ public interface BookingService {
     BookingResponse confirmPaid(UUID id, BigDecimal paidAmount);
 
     void expireOverdue();
+
+    boolean hasWatched(UUID customerId, UUID movieId);
 }

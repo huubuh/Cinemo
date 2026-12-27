@@ -2,8 +2,9 @@ import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
 import BackLink from '../components/BackLink.tsx'
 import ErrorMessage from '../components/ErrorMessage.tsx'
-import { ENDED, movieQuery } from '../features/movie/movieApi.ts'
+import { ENDED, movieQuery, UPCOMING } from '../features/movie/movieApi.ts'
 import MovieDetail, { MovieDetailSkeleton } from '../features/movie/MovieDetail.tsx'
+import MovieReviews from '../features/review/MovieReviews.tsx'
 import MovieSchedule from '../features/showtime/MovieSchedule.tsx'
 import { SCHEDULE_ID } from '../features/showtime/schedulePath.ts'
 import { isNotFound } from '../lib/apiClient.ts'
@@ -30,6 +31,7 @@ export default function MovieDetailPage() {
         {isPending && <MovieDetailSkeleton />}
         {movie && <MovieDetail movie={movie} scheduleId={hasSchedule ? SCHEDULE_ID : undefined} />}
         {hasSchedule && <MovieSchedule id={SCHEDULE_ID} movie={movie} />}
+        {movie && movie.status !== UPCOMING && <MovieReviews movieId={movie.id} />}
         {notFound && <h1>Không tìm thấy phim này</h1>}
         {isLoadingError && !notFound && <ErrorMessage query={query} />}
       </div>
