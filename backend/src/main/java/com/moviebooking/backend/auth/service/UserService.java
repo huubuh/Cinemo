@@ -6,4 +6,7 @@ import java.util.UUID;
 public interface UserService {
 
     UserResponse getById(UUID id);
+
+    // Số âm là tiêu điểm
+    void changePoints(UUID id, int change);
 }

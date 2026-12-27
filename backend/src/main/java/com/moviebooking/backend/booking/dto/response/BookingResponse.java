@@ -9,6 +9,7 @@ import java.util.UUID;
 
 public record BookingResponse(UUID id, String code, UUID showtimeId, UUID cinemaId, BookingStatus status,
                               BigDecimal subtotal, BigDecimal discountAmount, BigDecimal totalAmount,
+                              int pointsEarned,
                               String couponCode, Instant expiresAt, Instant confirmedAt, Instant createdAt,
                               List<BookingSeatResponse> seats, List<BookingProductResponse> products,
                               List<TicketResponse> tickets) {}

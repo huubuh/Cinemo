@@ -10,6 +10,8 @@ import { Button } from './ui/button.tsx'
 interface ConfirmButtonProps extends Omit<ComponentProps<typeof Button>, 'title'> {
   title: string
   description?: string
+  keepLabel?: string
+  confirmVariant?: ComponentProps<typeof Button>['variant']
   label: string
   pendingLabel?: string
   icon?: LucideIcon
@@ -19,6 +21,8 @@ interface ConfirmButtonProps extends Omit<ComponentProps<typeof Button>, 'title'
 export default function ConfirmButton({
   title,
   description,
+  keepLabel,
+  confirmVariant,
   label,
   pendingLabel,
   icon,
@@ -40,7 +44,14 @@ export default function ConfirmButton({
           </Button>
         )}
       </AlertDialogTrigger>
-      <ConfirmContent title={title} description={description} label={label} onConfirm={() => mutate()} />
+      <ConfirmContent
+        title={title}
+        description={description}
+        keepLabel={keepLabel}
+        variant={confirmVariant}
+        label={label}
+        onConfirm={() => mutate()}
+      />
     </AlertDialog>
   )
 }

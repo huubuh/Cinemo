@@ -9,6 +9,7 @@ const OTP_SEND_TOO_SOON = 1108
 export const profileQuery = queryOptions({
   queryKey: ['me', 'profile'],
   queryFn: ({ signal }) => apiGet<User>('/users/me', { auth: true, signal }),
+  staleTime: 0, // điểm đổi ở backend
 })
 
 async function signIn(path: string, body: object) {

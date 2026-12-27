@@ -8,3 +8,12 @@ export interface Gift {
   active: boolean
   version: number
 }
+
+export interface GiftRedemption {
+  id: string
+  giftName: string
+  giftImageUrl: string | null
+  pointsSpent: number
+  status: 'PENDING' | 'FULFILLED' | 'CANCELLED'
+  createdAt: string
+}

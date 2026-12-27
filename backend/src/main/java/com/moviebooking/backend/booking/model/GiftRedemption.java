@@ -9,14 +9,20 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
-@Table(name = "gift_redemptions")
+@Table(name = "gift_redemptions",
+        indexes = @Index(name = "idx_gift_redemption_user_created", columnList = "user_id, created_at"))
 @Getter
 @Setter
 @NoArgsConstructor
 public class GiftRedemption extends BaseEntity {
+    // Ghi qua cột ID, quan hệ chỉ để đọc
+    @Column(name = "user_id", nullable = false)
+    private UUID userId;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", insertable = false, updatable = false)
     private User user;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private Gift gift;

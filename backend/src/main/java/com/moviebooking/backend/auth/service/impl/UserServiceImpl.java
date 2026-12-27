@@ -25,4 +25,12 @@ public class UserServiceImpl implements UserService {
                 .map(userMapper::toResponse)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
     }
+
+    @Override
+    @Transactional
+    public void changePoints(UUID id, int change) {
+        if (userRepository.changePoints(id, change) == 0) {
+            throw new AppException(ErrorCode.NOT_ENOUGH_POINTS);
+        }
+    }
 }

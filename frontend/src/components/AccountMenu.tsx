@@ -1,4 +1,4 @@
-import { LayoutDashboardIcon, LogOutIcon, type LucideIcon, TicketIcon, UserRoundIcon } from 'lucide-react'
+import { GiftIcon, LayoutDashboardIcon, LogOutIcon, type LucideIcon, TicketIcon, UserRoundIcon } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { isAdmin, useSession } from '../lib/session.ts'
 import {
@@ -12,8 +12,9 @@ import {
 type MenuLink = [to: string, label: string, icon: LucideIcon]
 
 const USER_LINKS: MenuLink[] = [
-  ['/bookings', 'Vé của tôi', TicketIcon],
   ['/account', 'Tài khoản', UserRoundIcon],
+  ['/bookings', 'Vé của tôi', TicketIcon],
+  ['/gifts', 'Đổi quà', GiftIcon],
 ]
 
 const ADMIN_LINK: MenuLink = ['/admin', 'Quản trị', LayoutDashboardIcon]

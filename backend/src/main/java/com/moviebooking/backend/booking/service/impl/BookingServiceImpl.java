@@ -1,5 +1,6 @@
 package com.moviebooking.backend.booking.service.impl;
 
+import com.moviebooking.backend.auth.service.UserService;
 import com.moviebooking.backend.booking.dto.request.BookingCouponRequest;
 import com.moviebooking.backend.booking.dto.request.BookingProductsRequest;
 import com.moviebooking.backend.booking.dto.request.BookingRequest;
@@ -75,6 +76,8 @@ public class BookingServiceImpl implements BookingService {
 
     private static final Duration HOLD_TIME = Duration.ofMinutes(10);
     private static final int EXPIRE_BATCH = 200;
+    // 10.000đ được 1 điểm
+    private static final BigDecimal AMOUNT_PER_POINT = BigDecimal.valueOf(10_000);
     private static final String CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final Comparator<SeatResponse> SEAT_ORDER =
@@ -94,6 +97,7 @@ public class BookingServiceImpl implements BookingService {
     private final RoomService roomService;
     private final BookingProductRepository bookingProductRepository;
     private final BookingExtraService bookingExtraService;
+    private final UserService userService;
 
     @Override
     public SeatMapResponse getSeatMap(UUID showtimeId) {
@@ -308,6 +312,11 @@ public class BookingServiceImpl implements BookingService {
         ticketRepository.saveAll(tickets);
         booking.setStatus(BookingStatus.CONFIRMED);
         booking.setConfirmedAt(now);
+        int points = booking.getTotalAmount().divideToIntegralValue(AMOUNT_PER_POINT).intValue();
+        if (points > 0) {
+            booking.setPointsEarned(points);
+            userService.changePoints(booking.getCustomerId(), points);
+        }
         bookingRepository.flush();
         return toResponse(booking, bookingSeats, bookingProductRepository.findAllByBookingIds(List.of(id)), tickets);
     }
