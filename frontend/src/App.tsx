@@ -5,7 +5,7 @@ import { createBrowserRouter, Navigate, Outlet, RouterProvider, ScrollRestoratio
 import Footer from './components/Footer.tsx'
 import Header from './components/Header.tsx'
 import { logout } from './features/auth/authApi.ts'
-import { GuestOnly, RequireAdmin, RequireAuth } from './features/auth/guards.tsx'
+import { GuestOnly, RequireAuth, RequireRole } from './features/auth/guards.tsx'
 import { seatSelectionLoader } from './features/booking/seatSelectionLoader.ts'
 import { queryClient } from './lib/queryClient.ts'
 import HomePage from './pages/HomePage.tsx'
@@ -97,7 +97,7 @@ const router = createBrowserRouter([
     HydrateFallback: () => null,
     children: [
       {
-        element: <RequireAdmin />,
+        element: <RequireRole role="ADMIN" />,
         children: [
           {
             path: '/admin',
@@ -123,8 +123,29 @@ const router = createBrowserRouter([
               { path: 'gifts', lazy: page(() => import('./pages/admin/GiftsPage.tsx')) },
               { path: 'bookings', lazy: page(() => import('./pages/admin/BookingsPage.tsx')) },
               { path: 'refunds', lazy: page(() => import('./pages/admin/RefundsPage.tsx')) },
+              { path: 'shifts', lazy: page(() => import('./pages/admin/ShiftsPage.tsx')) },
               { path: 'reviews', lazy: page(() => import('./pages/admin/ReviewsPage.tsx')) },
               { path: 'accounts', lazy: page(() => import('./pages/admin/AccountsPage.tsx')) },
+              { path: '*', element: <NotFoundPage /> },
+            ],
+          },
+        ],
+      },
+      {
+        element: <RequireRole role="STAFF" />,
+        children: [
+          {
+            path: '/staff',
+            lazy: page(() => import('./pages/staff/StaffLayout.tsx')),
+            children: [
+              { index: true, element: <Navigate to="sell" replace /> },
+              { path: 'sell', lazy: page(() => import('./pages/staff/SellPage.tsx')) },
+              { path: 'check-in', lazy: page(() => import('./pages/staff/CheckInPage.tsx')) },
+              { path: 'delivery', lazy: page(() => import('./pages/staff/DeliveryPage.tsx')) },
+              { path: 'refund', lazy: page(() => import('./pages/staff/RefundPage.tsx')) },
+              { path: 'stock', lazy: page(() => import('./pages/staff/StockPage.tsx')) },
+              { path: 'shift', lazy: page(() => import('./pages/staff/ShiftPage.tsx')) },
+              { path: 'shift/:code', lazy: page(() => import('./pages/staff/OrderPage.tsx')) },
               { path: '*', element: <NotFoundPage /> },
             ],
           },

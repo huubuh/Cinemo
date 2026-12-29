@@ -32,6 +32,8 @@ export interface Ticket {
   status: 'VALID' | 'USED'
 }
 
+export type CounterPayment = 'CASH' | 'BANK_TRANSFER'
+
 export interface Booking {
   id: string
   code: string
@@ -45,6 +47,11 @@ export interface Booking {
   expiresAt: string
   confirmedAt: string | null
   createdAt: string
+  productsDeliveredAt: string | null
+  // null với đơn online
+  paymentMethod: CounterPayment | null
+  cashOwed: boolean
+  staffName: string | null
   couponCode: string | null
   seats: { seatId: string; seatLabel: string; price: number }[]
   products: { productId: string; name: string; quantity: number; unitPrice: number }[]

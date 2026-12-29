@@ -32,6 +32,16 @@
   --header-height: 72px;
 }
 
+/* Vé in trên giấy trắng */
+@media print {
+  :root {
+    --background: #fff;
+    --foreground: #000;
+    --card: #fff;
+    --muted-foreground: #333;
+  }
+}
+
 /* Tắt màu Tailwind */
 @theme inline {
   --color-*: initial;

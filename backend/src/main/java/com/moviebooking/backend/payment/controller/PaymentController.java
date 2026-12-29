@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -39,6 +40,12 @@ public class PaymentController {
         return ApiResponse.<PaymentUrlResponse>builder()
                 .result(paymentService.createVnpayUrl(request.bookingId(), UUID.fromString(jwt.getSubject()),
                         http.getRemoteAddr())).build();
+    }
+
+    @PostMapping("/{bookingId}/check")
+    public ApiResponse<Void> check(@PathVariable UUID bookingId) {
+        paymentService.checkVnpay(bookingId);
+        return ApiResponse.<Void>builder().build();
     }
 
     @GetMapping("/refunds")

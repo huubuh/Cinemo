@@ -21,7 +21,7 @@ export default function FilterTabs({ label, tabs, value, onChange }: FilterTabsP
         <button
           key={tab}
           type="button"
-          className="relative isolate min-h-11 rounded-md px-4 whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:-outline-offset-2 aria-pressed:font-semibold aria-pressed:text-primary"
+          className="relative isolate min-h-11 grow rounded-md px-4 whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:-outline-offset-2 aria-pressed:font-semibold aria-pressed:text-primary"
           aria-pressed={tab === value}
           onClick={() => onChange(tab)}
         >

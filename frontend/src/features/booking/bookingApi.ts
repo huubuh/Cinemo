@@ -36,7 +36,7 @@ export const bookingsQuery = (page = 0, past = false) =>
 const CANCEL_DEADLINE = 2 * 60 * 60 * 1000
 
 export const canCancelTicket = (booking: Booking, startsAt: string) =>
-  booking.status === 'CONFIRMED' && Date.parse(startsAt) - CANCEL_DEADLINE > Date.now()
+  booking.status === 'CONFIRMED' && !booking.productsDeliveredAt && Date.parse(startsAt) - CANCEL_DEADLINE > Date.now()
 
 export const isHeld = (booking: Booking) => booking.status === 'PENDING' && Date.parse(booking.expiresAt) > Date.now()
 

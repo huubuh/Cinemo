@@ -6,6 +6,7 @@ import com.moviebooking.backend.booking.dto.event.BookingsCancelledEvent;
 import com.moviebooking.backend.booking.dto.request.BookingCouponRequest;
 import com.moviebooking.backend.booking.dto.request.BookingProductsRequest;
 import com.moviebooking.backend.booking.dto.request.BookingRequest;
+import com.moviebooking.backend.booking.dto.request.CounterSaleRequest;
 import com.moviebooking.backend.booking.dto.response.BookingResponse;
 import com.moviebooking.backend.booking.dto.response.BookingSummaryResponse;
 import com.moviebooking.backend.booking.dto.response.SeatMapResponse;
@@ -16,8 +17,12 @@ import com.moviebooking.backend.booking.model.BookingProduct;
 import com.moviebooking.backend.booking.model.BookingSeat;
 import com.moviebooking.backend.booking.model.ShowtimeSeat;
 import com.moviebooking.backend.booking.model.Ticket;
+import com.moviebooking.backend.booking.model.WorkShift;
+import com.moviebooking.backend.booking.model.enums.BookingChannel;
 import com.moviebooking.backend.booking.model.enums.BookingStatus;
+import com.moviebooking.backend.booking.model.enums.CounterPayment;
 import com.moviebooking.backend.booking.model.enums.ShowtimeSeatStatus;
+import com.moviebooking.backend.booking.model.enums.TicketStatus;
 import com.moviebooking.backend.booking.repository.BookingProductRepository;
 import com.moviebooking.backend.booking.repository.BookingRepository;
 import com.moviebooking.backend.booking.repository.BookingSeatRepository;
@@ -25,6 +30,7 @@ import com.moviebooking.backend.booking.repository.ShowtimeSeatRepository;
 import com.moviebooking.backend.booking.repository.TicketRepository;
 import com.moviebooking.backend.booking.service.BookingExtraService;
 import com.moviebooking.backend.booking.service.BookingService;
+import com.moviebooking.backend.booking.service.ShiftService;
 import com.moviebooking.backend.cinema.dto.response.RoomLayoutResponse;
 import com.moviebooking.backend.cinema.dto.response.SeatResponse;
 import com.moviebooking.backend.cinema.model.enums.SeatStatus;
@@ -80,7 +86,6 @@ public class BookingServiceImpl implements BookingService {
     private static final int EXPIRE_BATCH = 200;
     // 10.000đ được 1 điểm
     private static final BigDecimal AMOUNT_PER_POINT = BigDecimal.valueOf(10_000);
-    private static final String CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final Comparator<SeatResponse> SEAT_ORDER =
             Comparator.comparingInt(SeatResponse::rowIndex).thenComparingInt(SeatResponse::columnIndex);
@@ -99,6 +104,7 @@ public class BookingServiceImpl implements BookingService {
     private final RoomService roomService;
     private final BookingProductRepository bookingProductRepository;
     private final BookingExtraService bookingExtraService;
+    private final ShiftService shiftService;
     private final UserService userService;
     private final ApplicationEventPublisher eventPublisher;
 
@@ -122,14 +128,127 @@ public class BookingServiceImpl implements BookingService {
     @Override
     @Transactional
     public BookingResponse create(UUID customerId, BookingRequest request) {
+        UUID showtimeId = request.showtimeId();
+        bookingRepository.lock("booking:" + customerId + ":" + showtimeId);
+        // Giữ ghế mới thất bại thì rollback, đơn cũ còn nguyên
+        var previous = bookingRepository.findAllByCustomerIdAndShowtimeIdAndStatus(
+                customerId, showtimeId, BookingStatus.PENDING);
+        if (!previous.isEmpty()) {
+            previous.forEach(booking -> booking.setStatus(BookingStatus.CANCELLED));
+            releaseSeats(previous);
+        }
+
+        Booking booking = newBooking();
+        booking.setCustomerId(customerId);
+        List<BookingSeat> bookingSeats = holdSeats(booking, showtimeService.getById(showtimeId), request.seatIds());
+        List<BookingProduct> products = previous.isEmpty() ? List.of()
+                : bookingExtraService.move(previous.getFirst().getId(), booking);
+        return bookingMapper.toResponse(booking, bookingSeats, products, List.of());
+    }
+
+    @Override
+    @Transactional
+    public BookingResponse sell(UUID staffId, CounterSaleRequest request) {
+        WorkShift shift = shiftService.requireOpen(staffId);
+        Booking booking = newBooking();
+        booking.setChannel(BookingChannel.POS);
+        booking.setPaymentMethod(request.paymentMethod());
+        booking.setShift(shift);
+        booking.setCinemaId(shift.getCinemaId());
+        if (request.seatIds().isEmpty()) {
+            bookingRepository.save(booking);
+        } else {
+            ShowtimeResponse showtime = showtimeService.getById(request.showtimeId());
+            if (!showtime.cinemaId().equals(shift.getCinemaId())) {
+                throw new AppException(ErrorCode.WRONG_CINEMA);
+            }
+            holdSeats(booking, showtime, request.seatIds());
+        }
+        if (!request.products().isEmpty()) {
+            bookingExtraService.setProducts(booking, request.products());
+        }
+        return request.paymentMethod() == CounterPayment.CASH ? confirm(booking) : toResponse(booking);
+    }
+
+    @Override
+    @Transactional
+    public BookingResponse cancelSale(UUID staffId, UUID id) {
+        WorkShift shift = shiftService.requireOpen(staffId);
+        Booking booking = requirePending(bookingRepository.findForUpdate(id)
+                .filter(b -> b.getShift() != null && b.getShift().getId().equals(shift.getId()))
+                .orElseThrow(() -> new AppException(ErrorCode.BOOKING_NOT_FOUND)));
+        cancelAll(List.of(booking));
+        // Hủy đã clear context nên đọc lại
+        return getById(id);
+    }
+
+    @Override
+    @Transactional
+    public BookingResponse refundSale(UUID staffId, UUID id, String reason) {
+        WorkShift shift = shiftService.requireOpen(staffId);
+        Booking booking = bookingRepository.findForUpdate(id)
+                .filter(b -> b.getChannel() == BookingChannel.POS && b.getConfirmedAt() != null)
+                .orElseThrow(() -> new AppException(ErrorCode.BOOKING_NOT_FOUND));
+        if (!booking.getCinemaId().equals(shift.getCinemaId())) {
+            throw new AppException(ErrorCode.WRONG_CINEMA);
+        }
+        boolean confirmed = booking.getStatus() == BookingStatus.CONFIRMED;
+        if (confirmed) {
+            requireUnusedSale(booking, shift);
+            if (reason == null) {
+                throw new AppException(ErrorCode.REFUND_REASON_REQUIRED);
+            }
+        } else if (!booking.isCashOwed()) {
+            throw new AppException(ErrorCode.BOOKING_REFUNDED);
+        }
+        booking.setRefundShift(shift);
+        booking.setRefundedAt(Instant.now());
+        booking.setRefundReason(confirmed ? reason : "Suất chiếu bị hủy");
+        if (confirmed) {
+            cancelAll(List.of(booking));
+        }
+        // Hủy đã clear context nên đọc lại
+        return getById(id);
+    }
+
+    @Override
+    public PageResponse<BookingResponse> listSales(UUID staffId, int page, int size) {
+        var sales = bookingRepository.findSalesOfOpenShift(staffId, PageRequest.of(page, size));
+        return PageResponse.of(sales, toResponses(sales.getContent()));
+    }
+
+    private void requireUnusedSale(Booking booking, WorkShift shift) {
+        if (!booking.getShift().getId().equals(shift.getId())) {
+            throw new AppException(ErrorCode.SALE_NOT_IN_SHIFT);
+        }
+        if (booking.getProductsDeliveredAt() != null) {
+            throw new AppException(ErrorCode.PRODUCTS_DELIVERED);
+        }
+        // Khóa vé để không soát lúc đang hủy
+        if (ticketRepository.findForUpdateByBookingId(booking.getId()).stream()
+                .anyMatch(ticket -> ticket.getStatus() == TicketStatus.USED)) {
+            throw new AppException(ErrorCode.TICKET_USED);
+        }
+    }
+
+    private static Booking newBooking() {
+        Booking booking = new Booking();
+        booking.setCode("BK" + TextUtils.randomCode(10));
+        booking.setSubtotal(BigDecimal.ZERO);
+        booking.setDiscountAmount(BigDecimal.ZERO);
+        booking.setTotalAmount(BigDecimal.ZERO);
+        booking.setExpiresAt(Instant.now().plus(HOLD_TIME));
+        return booking;
+    }
+
+    private List<BookingSeat> holdSeats(Booking booking, ShowtimeResponse showtime, Set<UUID> seatIds) {
         Instant now = Instant.now();
-        ShowtimeResponse showtime = showtimeService.getById(request.showtimeId());
         if (!showtime.startsAt().isAfter(now)) {
             throw new AppException(ErrorCode.SHOWTIME_NOT_BOOKABLE);
         }
         Map<UUID, SeatResponse> roomSeats = roomService.getLayout(showtime.roomId()).seats().stream()
                 .collect(Collectors.toMap(SeatResponse::id, Function.identity()));
-        List<SeatResponse> chosen = request.seatIds().stream().map(roomSeats::get).toList();
+        List<SeatResponse> chosen = seatIds.stream().map(roomSeats::get).toList();
         if (chosen.stream().anyMatch(seat -> seat == null || seat.status() != SeatStatus.AVAILABLE)) {
             throw new AppException(ErrorCode.INVALID_SEATS);
         }
@@ -139,16 +258,7 @@ public class BookingServiceImpl implements BookingService {
             throw new AppException(ErrorCode.SEAT_PRICE_NOT_SET);
         }
 
-        bookingRepository.lockCustomerShowtime("booking:" + customerId + ":" + showtime.id());
-        // Giữ ghế mới thất bại thì rollback, đơn cũ còn nguyên
-        var previous = bookingRepository.findAllByCustomerIdAndShowtimeIdAndStatus(
-                customerId, showtime.id(), BookingStatus.PENDING);
-        if (!previous.isEmpty()) {
-            previous.forEach(booking -> booking.setStatus(BookingStatus.CANCELLED));
-            releaseSeats(previous);
-        }
-
-        Map<UUID, ShowtimeSeat> existing = showtimeSeatRepository.findForUpdate(showtime.id(), request.seatIds())
+        Map<UUID, ShowtimeSeat> existing = showtimeSeatRepository.findForUpdate(showtime.id(), seatIds)
                 .stream().collect(Collectors.toMap(ShowtimeSeat::getSeatId, Function.identity()));
         if (existing.values().stream().anyMatch(row -> !isFree(row, now))) {
             throw new AppException(ErrorCode.SEATS_UNAVAILABLE);
@@ -156,15 +266,10 @@ public class BookingServiceImpl implements BookingService {
 
         BigDecimal subtotal = chosen.stream().map(seat -> prices.get(seat.type()))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        Booking booking = new Booking();
-        booking.setCode("BK" + randomCode(10));
-        booking.setCustomerId(customerId);
         booking.setCinemaId(showtime.cinemaId());
         booking.setShowtimeId(showtime.id());
         booking.setSubtotal(subtotal);
-        booking.setDiscountAmount(BigDecimal.ZERO);
         booking.setTotalAmount(subtotal);
-        booking.setExpiresAt(now.plus(HOLD_TIME));
         bookingRepository.save(booking);
 
         List<ShowtimeSeat> created = new ArrayList<>();
@@ -199,9 +304,7 @@ public class BookingServiceImpl implements BookingService {
             }
             throw e;
         }
-        List<BookingProduct> products = previous.isEmpty() ? List.of()
-                : bookingExtraService.move(previous.getFirst().getId(), booking);
-        return bookingMapper.toResponse(booking, bookingSeats, products, List.of());
+        return bookingSeats;
     }
 
     @Override
@@ -255,6 +358,9 @@ public class BookingServiceImpl implements BookingService {
     public BookingResponse cancel(UUID id, UUID customerId) {
         Booking booking = findOwn(id, customerId);
         if (booking.getStatus() == BookingStatus.CONFIRMED) {
+            if (booking.getProductsDeliveredAt() != null) {
+                throw new AppException(ErrorCode.PRODUCTS_DELIVERED);
+            }
             Instant startsAt = showtimeService.getById(booking.getShowtimeId()).startsAt();
             if (startsAt.isBefore(Instant.now().plus(CANCEL_DEADLINE))) {
                 throw new AppException(ErrorCode.CANCEL_TOO_LATE);
@@ -295,7 +401,8 @@ public class BookingServiceImpl implements BookingService {
             throw new AppException(ErrorCode.BOOKING_EXPIRED);
         }
         // getById báo không tìm thấy nếu suất đã hủy/ẩn
-        if (!showtimeService.getById(booking.getShowtimeId()).startsAt().isAfter(now)) {
+        if (booking.getShowtimeId() != null
+                && !showtimeService.getById(booking.getShowtimeId()).startsAt().isAfter(now)) {
             throw new AppException(ErrorCode.SHOWTIME_NOT_BOOKABLE);
         }
         // Đơn khác có thể vừa chiếm ghế đúng lúc hết hạn
@@ -312,7 +419,7 @@ public class BookingServiceImpl implements BookingService {
             ShowtimeSeat seat = held.get(bookingSeat.getSeatId());
             seat.setStatus(ShowtimeSeatStatus.BOOKED);
             Ticket ticket = new Ticket();
-            ticket.setCode("TK" + randomCode(12));
+            ticket.setCode("TK" + TextUtils.randomCode(12));
             ticket.setQrToken(randomToken());
             ticket.setBooking(booking);
             ticket.setShowtimeSeat(seat);
@@ -322,13 +429,16 @@ public class BookingServiceImpl implements BookingService {
         ticketRepository.saveAll(tickets);
         booking.setStatus(BookingStatus.CONFIRMED);
         booking.setConfirmedAt(now);
-        int points = booking.getTotalAmount().divideToIntegralValue(AMOUNT_PER_POINT).intValue();
-        if (points > 0) {
-            booking.setPointsEarned(points);
-            userService.changePoints(booking.getCustomerId(), points);
+        UUID customerId = booking.getCustomerId();
+        if (customerId != null) {
+            int points = booking.getTotalAmount().divideToIntegralValue(AMOUNT_PER_POINT).intValue();
+            if (points > 0) {
+                booking.setPointsEarned(points);
+                userService.changePoints(customerId, points);
+            }
+            eventPublisher.publishEvent(new BookingConfirmedEvent(id, customerId));
         }
         bookingRepository.flush();
-        eventPublisher.publishEvent(new BookingConfirmedEvent(id, booking.getCustomerId()));
         return toResponse(booking, bookingSeats, bookingProductRepository.findAllByBookingIds(List.of(id)), tickets);
     }
 
@@ -468,14 +578,6 @@ public class BookingServiceImpl implements BookingService {
             return ShowtimeSeatStatus.AVAILABLE;
         }
         return row.getStatus();
-    }
-
-    private static String randomCode(int length) {
-        StringBuilder code = new StringBuilder(length);
-        for (int i = 0; i < length; i++) {
-            code.append(CODE_CHARS.charAt(RANDOM.nextInt(CODE_CHARS.length())));
-        }
-        return code.toString();
     }
 
     private static String randomToken() {

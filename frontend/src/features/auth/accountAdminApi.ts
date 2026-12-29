@@ -1,7 +1,8 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { adminPatch, adminPost, adminQuery } from '../../lib/adminApi.ts'
 import type { Page, Params } from '../../lib/apiClient.ts'
-import type { Account, Role } from './types.ts'
+import type { Role } from '../../lib/session.ts'
+import type { Account } from './types.ts'
 
 export const ROLES: Record<Role, string> = { STAFF: 'Nhân viên', CUSTOMER: 'Khách', ADMIN: 'Quản trị' }
 

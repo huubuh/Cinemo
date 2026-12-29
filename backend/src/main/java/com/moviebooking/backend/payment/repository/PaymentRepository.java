@@ -3,6 +3,7 @@ package com.moviebooking.backend.payment.repository;
 import com.moviebooking.backend.payment.dto.response.AdminRefundResponse;
 import com.moviebooking.backend.payment.dto.response.RefundResponse;
 import com.moviebooking.backend.payment.model.Payment;
+import com.moviebooking.backend.payment.model.enums.PaymentStatus;
 import com.moviebooking.backend.payment.model.enums.RefundStatus;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
@@ -23,6 +24,8 @@ public interface PaymentRepository extends JpaRepository<Payment, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Payment p where p.transactionReference = :reference")
     Optional<Payment> findForUpdate(@Param("reference") String reference);
+
+    List<Payment> findAllByBookingIdAndStatus(UUID bookingId, PaymentStatus status);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Payment p where p.id = :id")

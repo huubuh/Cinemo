@@ -1,6 +1,6 @@
-import { GiftIcon, LayoutDashboardIcon, LogOutIcon, type LucideIcon, TicketIcon, UserRoundIcon } from 'lucide-react'
+import { GiftIcon, LayoutDashboardIcon, LogOutIcon, type LucideIcon, StoreIcon, TicketIcon, UserRoundIcon } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { isAdmin, useSession } from '../lib/session.ts'
+import { type Role, useSession, userRole } from '../lib/session.ts'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,10 +17,15 @@ const USER_LINKS: MenuLink[] = [
   ['/gifts', 'Đổi quà', GiftIcon],
 ]
 
-const ADMIN_LINK: MenuLink = ['/admin', 'Quản trị', LayoutDashboardIcon]
+const ROLE_LINKS: Partial<Record<Role, MenuLink>> = {
+  ADMIN: ['/admin', 'Quản trị', LayoutDashboardIcon],
+  STAFF: ['/staff', 'Quầy', StoreIcon],
+}
 
 export default function AccountMenu({ className, onLogout }: { className?: string; onLogout: () => void }) {
-  const links = useSession(isAdmin) ? [...USER_LINKS, ADMIN_LINK] : USER_LINKS
+  const role = useSession(userRole)
+  const roleLink = role && ROLE_LINKS[role]
+  const links = roleLink ? [...USER_LINKS, roleLink] : USER_LINKS
   const { pathname } = useLocation()
   return (
     <DropdownMenu modal={false}>

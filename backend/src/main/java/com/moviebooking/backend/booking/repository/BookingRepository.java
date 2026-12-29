@@ -1,6 +1,7 @@
 package com.moviebooking.backend.booking.repository;
 
 import com.moviebooking.backend.booking.dto.response.BookingSummaryResponse;
+import com.moviebooking.backend.booking.dto.response.ShiftRefundResponse;
 import com.moviebooking.backend.booking.model.Booking;
 import com.moviebooking.backend.booking.model.enums.BookingStatus;
 import jakarta.persistence.LockModeType;
@@ -32,10 +33,10 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     List<Booking> findAllByShowtimeIdAndStatusIn(UUID showtimeId, Collection<BookingStatus> statuses);
 
-    // Mỗi lúc chỉ một đơn giữ ghế cho cùng khách và suất
+    // Giữ khóa theo tên đến hết giao dịch
     @Query(value = "select count(*) from (select pg_advisory_xact_lock(hashtextextended(:key, 0))) l",
             nativeQuery = true)
-    long lockCustomerShowtime(@Param("key") String key);
+    long lock(@Param("key") String key);
 
     @Query("""
             select count(b) from Booking b
@@ -88,6 +89,29 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
             order by b.createdAt desc, b.id
             """)
     Page<BookingSummaryResponse> search(@Param("q") String q, @Param("status") BookingStatus status, Pageable pageable);
+
+    @Query("""
+            select new com.moviebooking.backend.booking.dto.response.ShiftRefundResponse(
+                b.id, b.code, b.totalAmount, b.paymentMethod, b.confirmedAt, b.refundedAt, b.refundReason)
+            from Booking b where b.refundShift.id = :shiftId order by b.refundedAt, b.id
+            """)
+    List<ShiftRefundResponse> findRefunds(@Param("shiftId") UUID shiftId);
+
+    @Query("""
+            select b from Booking b
+            where b.shift.staffId = :staffId
+              and b.shift.status = com.moviebooking.backend.booking.model.enums.ShiftStatus.OPEN
+              and (b.confirmedAt is not null
+                   or b.status = com.moviebooking.backend.booking.model.enums.BookingStatus.PENDING)
+            order by b.createdAt desc, b.id
+            """)
+    Page<Booking> findSalesOfOpenShift(@Param("staffId") UUID staffId, Pageable pageable);
+
+    Optional<Booking> findByCode(String code);
+
+    // Mã vé hoặc mã QR
+    @Query("select t.booking from Ticket t where t.code = upper(:code) or t.qrToken = :code")
+    Optional<Booking> findByTicketCode(@Param("code") String code);
 
     // SKIP LOCKED: bỏ qua đơn đang bị transaction khác khóa
     @Lock(LockModeType.PESSIMISTIC_WRITE)

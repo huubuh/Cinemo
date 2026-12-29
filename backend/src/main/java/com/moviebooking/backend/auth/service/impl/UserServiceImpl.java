@@ -60,4 +60,10 @@ public class UserServiceImpl implements UserService {
     public void takeBackPoints(UUID id, int points) {
         userRepository.takeBackPoints(id, points);
     }
+
+    @Override
+    public UUID getStaffCinemaId(UUID id) {
+        return userRepository.findById(id).map(User::getCinemaId)
+                .orElseThrow(() -> new AppException(ErrorCode.STAFF_WITHOUT_CINEMA));
+    }
 }

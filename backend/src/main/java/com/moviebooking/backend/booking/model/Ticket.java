@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.UUID;
 
 @Entity
 @Table(name = "tickets", uniqueConstraints = @UniqueConstraint(columnNames = "showtime_seat_id"),
@@ -32,6 +33,10 @@ public class Ticket extends BaseEntity {
     @Column(nullable = false, length = 30)
     private TicketStatus status = TicketStatus.VALID;
     private Instant checkedInAt;
+    // Ghi qua cột ID, quan hệ chỉ để đọc
+    @Column(name = "checked_in_by_id")
+    private UUID checkedInById;
     @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "checked_in_by_id", insertable = false, updatable = false)
     private User checkedInBy;
 }

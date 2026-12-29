@@ -7,6 +7,7 @@ import com.moviebooking.backend.showtime.model.Showtime;
 
 import com.moviebooking.backend.booking.model.enums.BookingChannel;
 import com.moviebooking.backend.booking.model.enums.BookingStatus;
+import com.moviebooking.backend.booking.model.enums.CounterPayment;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -18,7 +19,9 @@ import java.util.UUID;
 @Entity
 @Table(name = "bookings", indexes = {
         @Index(name = "idx_booking_customer_created", columnList = "customer_id, created_at"),
-        @Index(name = "idx_booking_status_expires", columnList = "status, expires_at")
+        @Index(name = "idx_booking_status_expires", columnList = "status, expires_at"),
+        @Index(name = "idx_booking_shift", columnList = "shift_id"),
+        @Index(name = "idx_booking_refund_shift", columnList = "refund_shift_id")
 })
 @Getter
 @Setter
@@ -34,6 +37,12 @@ public class Booking extends BaseEntity {
     private User customer;
     @ManyToOne(fetch = FetchType.LAZY)
     private WorkShift shift;
+    // Ca đã trả tiền cho khách
+    @ManyToOne(fetch = FetchType.LAZY)
+    private WorkShift refundShift;
+    private Instant refundedAt;
+    @Column(length = 500)
+    private String refundReason;
     @Column(name = "cinema_id", nullable = false)
     private UUID cinemaId;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -49,6 +58,10 @@ public class Booking extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private BookingChannel channel = BookingChannel.ONLINE;
+    // null với đơn online
+    @Enumerated(EnumType.STRING)
+    @Column(length = 30)
+    private CounterPayment paymentMethod;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private BookingStatus status = BookingStatus.PENDING;
@@ -63,4 +76,10 @@ public class Booking extends BaseEntity {
     private int pointsEarned;
     private Instant expiresAt;
     private Instant confirmedAt;
+    private Instant productsDeliveredAt;
+
+    // Suất bị hủy, quầy chưa trả tiền mặt
+    public boolean isCashOwed() {
+        return status == BookingStatus.CANCELLED && paymentMethod == CounterPayment.CASH && refundShift == null;
+    }
 }

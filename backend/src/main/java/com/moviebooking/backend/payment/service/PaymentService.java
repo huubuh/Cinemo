@@ -15,7 +15,12 @@ public interface PaymentService {
 
     PaymentUrlResponse createVnpayUrl(UUID bookingId, UUID customerId, String ipAddress);
 
+    // Khách tại quầy quét mã để trả
+    PaymentUrlResponse createCounterVnpayUrl(String bookingCode, UUID staffId, String ipAddress);
+
     VnpayIpnResponse handleVnpayIpn(Map<String, String> params);
+
+    void checkVnpay(UUID bookingId);
 
     List<RefundResponse> listMyRefunds(UUID bookingId, UUID customerId);
 

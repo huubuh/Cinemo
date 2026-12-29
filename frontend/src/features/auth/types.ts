@@ -1,4 +1,4 @@
-export type Role = 'CUSTOMER' | 'ADMIN' | 'STAFF'
+import type { Role } from '../../lib/session.ts'
 
 export interface User {
   id: string
@@ -8,6 +8,7 @@ export interface User {
   role: Role
   loyaltyPoints: number
   hasPassword: boolean
+  cinemaId: string | null
 }
 
 export interface Account {

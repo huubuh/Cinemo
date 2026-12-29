@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import BackLink from '../components/BackLink.tsx'
 import ErrorMessage from '../components/ErrorMessage.tsx'
 import { Button } from '../components/ui/button.tsx'
-import { bookingQuery, canCancelTicket, seatPath } from '../features/booking/bookingApi.ts'
+import { bookingQuery, canCancelTicket, isHeld, seatPath } from '../features/booking/bookingApi.ts'
 import BookingHeader from '../features/booking/BookingHeader.tsx'
 import BookingSteps from '../features/booking/BookingSteps.tsx'
 import BookingSummary from '../features/booking/BookingSummary.tsx'
@@ -15,7 +15,7 @@ import TicketList from '../features/booking/TicketList.tsx'
 import type { Booking } from '../features/booking/types.ts'
 import { saleProductsQuery } from '../features/cinema/cinemaApi.ts'
 import PayButton from '../features/payment/PayButton.tsx'
-import { type PaymentResult, readVnpayResult } from '../features/payment/paymentApi.ts'
+import { type PaymentResult, readVnpayResult, vnpayCheckQuery } from '../features/payment/paymentApi.ts'
 import RefundFacts from '../features/payment/RefundFacts.tsx'
 import ReviewButton from '../features/review/ReviewButton.tsx'
 import ShowtimeInfo, { ShowtimeInfoSkeleton } from '../features/showtime/ShowtimeInfo.tsx'
@@ -31,6 +31,10 @@ export default function BookingPage() {
   const payment = readVnpayResult(searchParams)
   const query = useQuery(bookingQuery(id, payment.paid))
   const booking = query.data
+  useQuery({
+    ...vnpayCheckQuery(id, Boolean(booking && isHeld(booking))),
+    enabled: Boolean(payment.paid && booking && booking.status !== 'CONFIRMED'),
+  })
   const { data: showtime } = useQuery({ ...showtimeQuery(booking?.showtimeId ?? ''), enabled: Boolean(booking) })
   const { data: products } = useQuery({
     ...saleProductsQuery(booking?.cinemaId ?? ''),
