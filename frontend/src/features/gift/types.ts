@@ -11,6 +11,7 @@ export interface Gift {
 
 export interface GiftRedemption {
   id: string
+  code: string
   giftName: string
   giftImageUrl: string | null
   pointsSpent: number

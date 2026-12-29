@@ -8,6 +8,7 @@ import { profileQuery } from '../features/auth/authApi.ts'
 import GiftCard from '../features/gift/GiftCard.tsx'
 import { activeGiftsQuery, REDEMPTION_STATUSES, redemptionsQuery } from '../features/gift/giftApi.ts'
 import PointsCard from '../features/gift/PointsCard.tsx'
+import RedemptionCode from '../features/gift/RedemptionCode.tsx'
 import RedeemButton from '../features/gift/RedeemButton.tsx'
 import { formatShortMoment } from '../lib/date.ts'
 import { formatNumber } from '../lib/format.ts'
@@ -82,9 +83,11 @@ function Redemptions() {
                   {formatShortMoment(item.createdAt)}, {formatNumber(item.pointsSpent)} điểm
                 </p>
               </div>
-              <p className={item.status === 'PENDING' ? 'font-semibold text-primary' : 'text-muted-foreground'}>
-                {REDEMPTION_STATUSES[item.status]}
-              </p>
+              {item.status === 'PENDING' ? (
+                <RedemptionCode redemption={item} />
+              ) : (
+                <p className="text-muted-foreground">{REDEMPTION_STATUSES[item.status]}</p>
+              )}
             </li>
           ))}
         </ul>

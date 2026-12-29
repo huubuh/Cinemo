@@ -3,17 +3,20 @@ import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useSession } from '../../lib/session.ts'
 import { bookingsQuery, isHeld, MAX_SEATS } from './bookingApi.ts'
-import type { BookableSeat, ShowtimeSeatMap } from './types.ts'
+import type { BookableSeat, Booking, ShowtimeSeatMap } from './types.ts'
 
 const PARAM = 'seats'
 
-// Lưu trên URL để còn sau đăng nhập
 export function useSeatSelection(showtimeId: string, seatMap?: ShowtimeSeatMap) {
   const signedIn = useSession((state) => Boolean(state.session))
   const { data: bookings } = useQuery({ ...bookingsQuery(), enabled: signedIn })
-  const [searchParams, setSearchParams] = useSearchParams()
-
   const heldBooking = bookings?.content.find((booking) => booking.showtimeId === showtimeId && isHeld(booking))
+  return { ...useSeatPicks(seatMap, heldBooking), heldBooking }
+}
+
+// Lưu trên URL để còn sau đăng nhập
+export function useSeatPicks(seatMap?: ShowtimeSeatMap, heldBooking?: Booking) {
+  const [searchParams, setSearchParams] = useSearchParams()
   const ownSeats = new Set(heldBooking?.seats.map((seat) => seat.seatId))
   const seats: BookableSeat[] = (seatMap?.seats ?? []).map((seat) => ({
     ...seat,
@@ -42,7 +45,7 @@ export function useSeatSelection(showtimeId: string, seatMap?: ShowtimeSeatMap) 
     )
   }
 
-  return { seats, selected, lost, heldBooking, toggle }
+  return { seats, selected, lost, toggle }
 }
 
 export const seatLabels = (seats: BookableSeat[], separator = ', ') =>

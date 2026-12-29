@@ -4,6 +4,8 @@ import { queryClient } from './queryClient.ts'
 
 const STORAGE_KEY = 'cinemo-session'
 
+export type Role = 'CUSTOMER' | 'ADMIN' | 'STAFF'
+
 export interface Session {
   accessToken: string
   refreshToken: string
@@ -19,10 +21,10 @@ export const useSession = create<SessionState>()(
 )
 
 // Chỉ để ẩn hiện, backend mới chặn
-export function isAdmin({ session }: SessionState) {
-  if (!session) return false
+export function userRole({ session }: SessionState): Role | undefined {
+  if (!session) return undefined
   const payload = session.accessToken.split('.')[1].replaceAll('-', '+').replaceAll('_', '/')
-  return JSON.parse(atob(payload)).role === 'ADMIN'
+  return JSON.parse(atob(payload)).role
 }
 
 // Đồng bộ giữa các tab
