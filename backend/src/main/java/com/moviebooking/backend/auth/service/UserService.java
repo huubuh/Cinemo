@@ -15,4 +15,6 @@ public interface UserService {
 
     // Khách có thể đã tiêu bớt điểm
     void takeBackPoints(UUID id, int points);
+
+    UUID getStaffCinemaId(UUID id);
 }

@@ -3,6 +3,7 @@ package com.moviebooking.backend.booking.service;
 import com.moviebooking.backend.booking.dto.request.BookingCouponRequest;
 import com.moviebooking.backend.booking.dto.request.BookingProductsRequest;
 import com.moviebooking.backend.booking.dto.request.BookingRequest;
+import com.moviebooking.backend.booking.dto.request.CounterSaleRequest;
 import com.moviebooking.backend.booking.dto.response.BookingResponse;
 import com.moviebooking.backend.booking.dto.response.BookingSummaryResponse;
 import com.moviebooking.backend.booking.dto.response.SeatMapResponse;
@@ -36,6 +37,18 @@ public interface BookingService {
 
     // Tổng tiền có thể đổi lúc đang trả tiền
     BookingResponse confirmPaid(UUID id, BigDecimal paidAmount);
+
+    // Bán tại quầy, đơn VNPAY chờ khách trả
+    BookingResponse sell(UUID staffId, CounterSaleRequest request);
+
+    // Hủy đơn còn chờ khách trả
+    BookingResponse cancelSale(UUID staffId, UUID id);
+
+    // Đơn bán trong ca đang mở, mới nhất trước
+    PageResponse<BookingResponse> listSales(UUID staffId, int page, int size);
+
+    // Đơn quầy: hủy và trả tiền từ ca đang mở
+    BookingResponse refundSale(UUID staffId, UUID id, String reason);
 
     void expireOverdue();
 

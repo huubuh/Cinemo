@@ -22,6 +22,7 @@ import java.util.List;
 public interface BookingMapper {
 
     @Mapping(target = "couponCode", source = "booking.coupon.code")
+    @Mapping(target = "staffName", source = "booking.shift.staffName")
     BookingResponse toResponse(Booking booking, List<BookingSeat> seats, List<BookingProduct> products,
                                List<TicketResponse> tickets);
 

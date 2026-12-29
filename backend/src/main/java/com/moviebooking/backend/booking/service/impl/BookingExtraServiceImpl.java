@@ -106,6 +106,7 @@ public class BookingExtraServiceImpl implements BookingExtraService {
         // Khóa theo id rạp để tránh deadlock
         Map<UUID, Map<UUID, Integer>> returned = new TreeMap<>();
         bookingProductRepository.findAllByBookingIds(bookings.stream().map(Booking::getId).toList())
+                .stream().filter(line -> line.getBooking().getProductsDeliveredAt() == null)
                 .forEach(line -> returned.computeIfAbsent(line.getBooking().getCinemaId(), id -> new HashMap<>())
                         .merge(line.getProductId(), line.getQuantity(), Integer::sum));
         returned.forEach(productService::changeStock);

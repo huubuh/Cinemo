@@ -18,6 +18,10 @@ public interface GiftService {
 
     List<GiftRedemptionResponse> listRedemptions(UUID userId);
 
+    GiftRedemptionResponse getRedemption(String code);
+
+    GiftRedemptionResponse deliver(UUID redemptionId, UUID staffId);
+
     GiftResponse create(GiftRequest request);
 
     GiftResponse update(UUID id, GiftRequest request);

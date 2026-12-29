@@ -8,17 +8,21 @@ import com.moviebooking.backend.booking.dto.response.GiftResponse;
 import com.moviebooking.backend.booking.mapper.GiftMapper;
 import com.moviebooking.backend.booking.model.Gift;
 import com.moviebooking.backend.booking.model.GiftRedemption;
+import com.moviebooking.backend.booking.model.enums.GiftRedemptionStatus;
 import com.moviebooking.backend.booking.repository.GiftRedemptionRepository;
 import com.moviebooking.backend.booking.repository.GiftRepository;
 import com.moviebooking.backend.booking.service.GiftService;
 import com.moviebooking.backend.common.exception.AppException;
 import com.moviebooking.backend.common.exception.ErrorCode;
+import com.moviebooking.backend.common.util.TextUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
@@ -56,6 +60,7 @@ public class GiftServiceImpl implements GiftService {
         userService.changePoints(userId, -gift.getPointsRequired());
         gift.setStockQuantity(gift.getStockQuantity() - 1);
         GiftRedemption redemption = new GiftRedemption();
+        redemption.setCode("QT" + TextUtils.randomCode(10));
         redemption.setUserId(userId);
         redemption.setGift(gift);
         redemption.setQuantity(1);
@@ -67,6 +72,27 @@ public class GiftServiceImpl implements GiftService {
     public List<GiftRedemptionResponse> listRedemptions(UUID userId) {
         return giftRedemptionRepository.findAllByUserIdOrderByCreatedAtDesc(userId).stream()
                 .map(giftMapper::toRedemptionResponse).toList();
+    }
+
+    @Override
+    public GiftRedemptionResponse getRedemption(String code) {
+        return giftRedemptionRepository.findByCode(code.strip().toUpperCase(Locale.ROOT))
+                .map(giftMapper::toRedemptionResponse)
+                .orElseThrow(() -> new AppException(ErrorCode.REDEMPTION_NOT_FOUND));
+    }
+
+    @Override
+    @Transactional
+    public GiftRedemptionResponse deliver(UUID redemptionId, UUID staffId) {
+        GiftRedemption redemption = giftRedemptionRepository.findForUpdate(redemptionId)
+                .orElseThrow(() -> new AppException(ErrorCode.REDEMPTION_NOT_FOUND));
+        if (redemption.getStatus() != GiftRedemptionStatus.PENDING) {
+            throw new AppException(ErrorCode.REDEMPTION_NOT_PENDING);
+        }
+        redemption.setStatus(GiftRedemptionStatus.FULFILLED);
+        redemption.setFulfilledById(staffId);
+        redemption.setFulfilledAt(Instant.now());
+        return giftMapper.toRedemptionResponse(redemption);
     }
 
     @Override

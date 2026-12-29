@@ -10,5 +10,6 @@ public record UserResponse(
         String phone,
         Role role,
         int loyaltyPoints,
-        boolean hasPassword
+        boolean hasPassword,
+        UUID cinemaId
 ) {}
